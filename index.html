@@ -360,6 +360,8 @@ h1 span{display:block;background:linear-gradient(180deg,#f0dcff 20%,#b98cf0 60%,
 #letter .lt-paper{width:calc(var(--u)*92);max-width:90%;max-height:86%;overflow:auto;background:#f3ecdf;color:#3a2c22;padding:22px 28px;border-radius:2px;box-shadow:0 10px 40px rgba(0,0,0,.6);font-family:'Shippori Mincho B1',serif;line-height:1.9;font-size:calc(var(--u)*2.9)}
 #letter .lt-paper p{margin:0 0 .5em}#letter .lt-to{font-weight:800}#letter .lt-from{text-align:right;margin-top:1em}
 #letter button{display:block;margin:12px auto 0;padding:.35em 1.6em;background:#3a2c22;color:#f3ecdf;border:0;border-radius:2px;font:inherit;cursor:pointer}
+#share.hot{animation:shareGlow 1.8s ease-in-out infinite}
+@keyframes shareGlow{0%,100%{box-shadow:0 0 0 rgba(217,178,106,0)}50%{box-shadow:0 0 18px rgba(217,178,106,.75)}}
 </style>
 </head>
 <body>
@@ -3139,6 +3141,9 @@ function startBattle(i,reset=true,pr=false,cont=false){holdW=0;heldW=0;artFirst(
  stageEl.style.setProperty('--acc',B[i].color);
  if(i===9){setMusic('silent');setTimeout(()=>{if(state==='warning')sfx('siren')},900)}else{setMusic('warn');sfx('siren')}
  if(!store.get('tut',false)){store.set('tut',true);if(hintS===null){hintS={};store.set('hints',hintS)}}if(hintOn()){hint('move');hint('dot')}}
+const GAME_URL='https://rkun-wolf.github.io/nocturne/';
+function tweetURL(t){return 'https://twitter.com/intent/tweet?text='+encodeURIComponent(t)+'&url='+encodeURIComponent(GAME_URL)}
+function shareLook(label,hot){const a=$('share'),r=$('retry');a.textContent=label;a.classList.toggle('primary',!!hot);a.classList.toggle('hot',!!hot);r.classList.toggle('primary',!hot)}
 function end(win){state=win?'win':'over';syncPads();const d=DIFF[difficulty].name;let rank;
  if(practice)rank=win?'練':'—';else if(win)rank=continued?'A':misses===0?'SS':misses<=2?'S':misses<=5?'A':'B';else rank=idx>=7?'B':idx>=4?'C':'D';
  const last=stage===4,fin=stage===14;$('rTag').textContent=win?(practice?'PRACTICE CLEAR':last?'ALL STAGES CLEAR':fin?'FINALE  全十五夜 制覇':stage===9?'CHAPTER 2 CLEAR':'STAGE '+(stage+1)+' CLEAR'):'CONTINUE?';
@@ -3148,14 +3153,17 @@ function end(win){state=win?'win':'over';syncPads();const d=DIFF[difficulty].nam
  $('rScore').textContent=String(score).padStart(8,'0');$('rStat').textContent=`難易度 ${d} / 被弾 ${misses} / かすり ${graze} / ボム ${bombsUsed}`;
  $('retry').textContent=win?'もう一度挑む':practice?'このボスに再挑戦':contLeft>0?'その場でコンテニュー(あと'+contLeft+'回)':'第1戦からやり直す';
  const line=practice?`練習で「${B[idx].name}」${win?'を撃破':'に敗北'}`:win?`ステージ${stage+1}の全10体を撃破、評価${rank}`:`${stage===18?'余白の夜':stage>14?'異常の果て':'ステージ'+(stage+1)+' 第'+(idx+1)+'戦'}「${B[idx].name}」で撃墜、評価${rank}`;
- $('share').href='https://twitter.com/intent/tweet?text='+encodeURIComponent(`紫冠のノクターン【${d}】\n${line}\nSCORE ${score} / かすり ${graze}\n#紫冠のノクターン`);
+ const finWin=win&&fin&&!practice&&!endless;
+ $('share').href=tweetURL(finWin?`紫冠のノクターン【${d}】制覇!\n全十五夜・百五十の禍を越えた${hidEnd>=0&&BS[15+hidEnd]?'\n隠しボス「'+BS[15+hidEnd][9].name+'」も撃破':''}\n評価 ${rank} / SCORE ${score}\n#紫冠のノクターン`:`紫冠のノクターン【${d}】\n${line}\nSCORE ${score} / かすり ${graze}\n#紫冠のノクターン`);
+ shareLook(finWin?'【'+d+'】制覇をXでシェア':'結果をXに投稿',finWin);
  if(!practice&&!continued&&!endless&&stage<15&&score>(best[stage][difficulty]||0)){best[stage][difficulty]=score;store.set('best5',best)}
  if(endless){const c=Math.min(150,stage*10+idx+1),dd=difficulty;if(win){const v=endRetry+1;if(!endl.clear[dd]||v<endl.clear[dd])endl.clear[dd]=v;endl.best[dd]=150;endl.cp=null}else{endRetry++;if(endRetry>END_RETRY)endl.cp=null;else if(endl.cp)endl.cp.r=endRetry}store.set('endl',endl);
   rank=win?(endRetry===0?'SS':endRetry<=3?'S':'A'):'─';$('rank').textContent=rank;
   $('rTag').textContent=win?'終わらない夜 踏破':'終わらない夜';$('rTitle').textContent=win?'百五十の禍を、ひと息に越えた。':'夜は、まだ終わらない。';
   $('rNote').textContent=win?`やり直し ${endRetry} 回で、百五十体を続けて撃破した。あーるくん。が虹色に輝く。「楽屋」で着替えられる。`:`${c}体目「${B[idx].name}」で力尽きた。${endRetry>END_RETRY?'やり直しは使い切った。第一夜から、もう一度。':STGA(stage).name+'の最初から、やり直せる('+(END_RETRY-endRetry>0?'そのあと、あと'+(END_RETRY-endRetry)+'回':'これが最後')+')。'}`;
   $('retry').textContent=win||endRetry>END_RETRY?'もう一度、第一夜から':STGA(stage).name+'の最初からやり直す';
-  $('share').href='https://twitter.com/intent/tweet?text='+encodeURIComponent(`紫冠のノクターン【${d}】\n終わらない夜 ${win?'150体を踏破(やり直し '+endRetry+' 回)':c+'体目で撃墜'}\nSCORE ${score}\n#紫冠のノクターン`)}
+  $('share').href=tweetURL(win?`紫冠のノクターン【${d}】\n終わらない夜を踏破!\n150体連続撃破(やり直し ${endRetry} 回)\n評価 ${rank} / SCORE ${score}\n#紫冠のノクターン`:`紫冠のノクターン【${d}】\n終わらない夜 ${c}体目「${B[idx].name}」で撃墜\nSCORE ${score}\n#紫冠のノクターン`);
+  shareLook(win?'終わらない夜の踏破をXでシェア':'結果をXに投稿',win)}
  if(win&&!practice&&!endless&&rank==='SS')stat.ss++;store.set('stat',stat);achCheck();
  const rp=$('rPips');rp.replaceChildren();$('result').classList.toggle('win',win);$('result').style.setProperty('--c',B[idx].color);
  if(!practice)for(let i=0;i<10;i++){const e=document.createElement('i');e.className=(win||i<idx?'done':i===idx?'now':'')+(i===9?' big':'');e.style.animationDelay=(.25+i*.05)+'s';e.style.setProperty('--c',B[i].color);rp.append(e)}
