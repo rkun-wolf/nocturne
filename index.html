@@ -2059,17 +2059,23 @@ function startAnomaly(){const h=endless?2:difficulty-1;anom={h,c:STGX[15+h].colo
     if(k===355){odaiko(.3);taiko(.26,70);noise(t,2.4,.07,'bandpass',900,{q:6,out:musicG});for(const m of [R-12,R,R+7,R+12,R+13])osc('sawtooth',mf(m),t,2.2,.045,{out:musicG,att:.02})}
     if(k===372||k===381)odaiko(.24)}
    else if(h===1){ // 羅刹:弔いの鐘と心臓の音。半音でにごる低い声、鬼火の音、ひらく目
-    if(k%80===0&&k<350)bell(R+12,.09);const hb=k<240?40:26;if(k%hb===0||k%hb===8)osc('sine',58,t,.3,.15,{to:38,out:musicG});
+    if(k%80===0&&k<350)bell(R+12,.09);{const hb=k<150?44:k<270?32:22,q=k%hb,heart=v=>{osc('sine',72,t,.36,v,{to:38,out:musicG});osc('sine',150,t,.17,v*.6,{to:60,out:musicG});osc('triangle',300,t,.07,v*.25,{to:120,out:musicG});noise(t,.06,v*.4,'lowpass',320,o)};if(k<350){if(q===0){heart(.32+(k>=270?.05:0));shake=Math.max(shake,k>=270?4:2.5)}else if(q===9)heart(.23+(k>=270?.04:0))}}
     if(k===60)for(const m of [R,R+1,R+7])osc('triangle',mf(m),t,5.6,.045,{out:musicG,att:2.2});
     if(k===170)for(const m of [R+12,R+13,R+18])osc('triangle',mf(m),t,4,.035,{out:musicG,att:1.8});
     for(let i=0;i<8;i++)if(k===50+i*18)osc('sine',mf(R+36+[0,3,7,8,12,15,19,20][i]),t,.9,.035,o);
     if(k===230){osc('sine',mf(R+24),t,1.6,.05,{to:mf(R+36),out:musicG});osc('sawtooth',mf(R+12),t,1.6,.03,{to:mf(R+23),out:musicG})}
     if(k===355){bell(R,.15);bell(R+1,.09);taiko(.24,64);noise(t,1.6,.05,'bandpass',600,{q:4,out:musicG})}}
-   else{ // 暁:オルガンのような和音がふくらみ、十五の月と一緒に音が一つずつ昇る
-    if(k===20){for(const m of [R-12,R-5,R,R+2,R+7])osc('triangle',mf(m),t,6.6,.045,{out:musicG,att:2.5});for(const m of [R,R+7])osc('sawtooth',mf(m),t,6.6,.015,{out:musicG,att:3})}
-    for(let i=0;i<15;i++)if(k===50+i*13){const sc=[0,2,3,5,7,9,10],m=R+12+sc[i%7]+12*(i/7|0);osc('triangle',mf(m),t,1.1,.05,o);osc('sine',mf(m+12),t,.8,.02,o)}
-    if(k%72===0&&k<230)taiko(.13,66);if(k>230&&k<350&&k%5===0)osc('sine',70,t,.2,.03+.1*(k-230)/120,{to:52,out:musicG});
-    if(k===355){for(const m of [R-12,R,R+4,R+7,R+12,R+16])osc('sawtooth',mf(m),t,2.6,.04,{out:musicG,att:.02});noise(t,1.9,.07,'highpass',5000,o);taiko(.26,60)}}}
+   else{ // 暁:声のように重なる明るい和音が三度移り変わり、月が灯るたびに鈴が鳴る。竪琴が駆け上がって、光の和音で解ける
+    const choir=(ms,dur,v,att)=>{for(const m of ms){osc('sine',mf(m),t,dur,v,{out:musicG,att});osc('sine',mf(m),t,dur,v*.8,{out:musicG,att,det:9});osc('triangle',mf(m),t,dur,v*.5,{out:musicG,att:att*1.2,det:-7});osc('sine',mf(m+12),t,dur,v*.35,{out:musicG,att:att*1.4})}},chime=(m,v)=>{osc('sine',mf(m),t,1.8,v,o);osc('sine',mf(m+12),t,1.3,v*.5,o);osc('sine',mf(m+19),t,.9,v*.22,o)};
+    if(k===4)osc('sine',mf(R+36),t,6.8,.012,{out:musicG,att:2.5});
+    if(k===16)choir([R,R+7,R+12,R+16,R+19],3.6,.03,1.8);
+    if(k===170)choir([R+5,R+12,R+17,R+21,R+24],2.6,.032,1);
+    if(k===280)choir([R+7,R+14,R+19,R+23,R+26],2,.034,.7);
+    for(let i=0;i<15;i++)if(k===50+i*13){const sc=[0,2,4,7,9];chime(R+24+sc[i%5]+12*(i/5|0),.05)}
+    if(k>=250&&k<282&&k%2===0){const i=(k-250)/2,sc=[0,2,4,7,9];osc('triangle',mf(R+12+sc[i%5]+12*(i/5|0)),t,.5,.03,o)}
+    if(k%90===45&&k<300)taiko(.1,62);if(k>295&&k<355&&k%5===0)osc('sine',66,t,.2,.03+.09*(k-295)/60,{to:50,out:musicG});
+    if(k===355){choir([R-12,R,R+7,R+12,R+16,R+19,R+24],3.4,.04,.03);for(const m of [R,R+7,R+12,R+16])osc('sawtooth',mf(m),t,2.8,.022,{out:musicG,att:.03});for(let i=0;i<4;i++)osc('sine',mf(R+36+[0,4,7,12][i]),t,2.6,.03,o);noise(t,2.4,.05,'highpass',6000,o);taiko(.24,58)}
+    if(k===367||k===379||k===391)chime(R+36+[4,7,12][(k-367)/12],.045)}}
   function drawAnomaly(t){if(!anom)return;const u=scene,c=anom.c,a=clamp(u/60,0,1),ca=clamp((235-u)/60,0,1);g.save();
    rect(-30,-30,W+60,H+60,hexA(c,.1*a+.1*clamp((u-150)/60,0,1)));
    if(u>40&&u<175)for(let i=0;i<6;i++){const y=((t*37+i*131)%H),h=4+((t+i*7)%5)*5;if((t+i*3)%4<2){g.fillStyle=hexA(i%2?c:'#ffffff',.22);g.fillRect(-30+Math.sin(t+i)*30,y,W+60,h)}}
