@@ -381,6 +381,16 @@ h1 span{display:block;background:linear-gradient(180deg,#f0dcff 20%,#b98cf0 60%,
 #letter button{display:block;margin:12px auto 0;padding:.35em 1.6em;background:#3a2c22;color:#f3ecdf;border:0;border-radius:2px;font:inherit;cursor:pointer}
 #share.hot{animation:shareGlow 1.8s ease-in-out infinite}
 @keyframes shareGlow{0%,100%{box-shadow:0 0 0 rgba(217,178,106,0)}50%{box-shadow:0 0 18px rgba(217,178,106,.75)}}
+
+/* シェアの小窓 */
+#shareBox{z-index:12;align-items:center;justify-content:center}
+#shareBox .sh-panel{width:calc(var(--u)*112);max-width:94%;max-height:96%;display:flex;flex-direction:column;align-items:center;gap:calc(var(--u)*1.2);padding:calc(var(--u)*2) calc(var(--u)*2.4);background:linear-gradient(180deg,rgba(40,28,58,.97),rgba(14,10,24,.98));border-top:calc(var(--u)*.4) solid var(--gold);box-shadow:0 calc(var(--u)*2) calc(var(--u)*6) rgba(0,0,0,.6);overflow-y:auto}
+#shImg{display:block;width:100%;aspect-ratio:16/9;object-fit:contain;background:#07060d;border:calc(var(--u)*.2) solid rgba(217,178,106,.45);-webkit-touch-callout:default;-webkit-user-select:auto;user-select:auto;pointer-events:auto}
+#shImg.wait{animation:shw 1.1s ease-in-out infinite}@keyframes shw{0%,100%{opacity:.35}50%{opacity:.75}}
+#shNote{margin:0;font-size:calc(var(--u)*2);line-height:1.6;color:#cfc3dd;text-align:center}
+#shareBox .brow{gap:calc(var(--u)*1.2)}
+#shareBox .brow .btn{min-width:calc(var(--u)*22);font-size:calc(var(--u)*2.5);padding:calc(var(--u)*1.5) calc(var(--u)*2);justify-content:center}
+#shareBox .btn.off{opacity:.35;pointer-events:none}
 </style>
 </head>
 <body>
@@ -410,13 +420,14 @@ h1 span{display:block;background:linear-gradient(180deg,#f0dcff 20%,#b98cf0 60%,
         <button id="sound" class="btn mini">音 ON</button>
         <button id="rotBtn" class="btn mini">向き 自動</button>
         <button id="full" class="btn mini">全画面</button>
+        <button id="shHome" class="btn mini">シェア</button>
       </div>
     </div>
     <button id="bookBtn" class="hidden" aria-label="幕間の本をひらく"><canvas id="bookCv" width="220" height="240"></canvas><span>幕　間</span><i id="bookNew">NEW</i></button>
   </div>
 
   <div id="archive" class="overlay hidden">
-    <div class="a-head"><div><span class="tag">BOSS MEMORY</span><h2>BOSSの記憶</h2></div><div id="stageTabs" class="tabs"></div><button id="closeArchive" class="btn mini">もどる</button></div>
+    <div class="a-head"><div><span class="tag">BOSS MEMORY</span><h2>BOSSの記憶</h2></div><div id="stageTabs" class="tabs"></div><div class="a-btns" style="display:flex;gap:calc(var(--u)*1)"><button id="shRate" class="btn mini">達成率をシェア</button><button id="closeArchive" class="btn mini">もどる</button></div></div>
     <div id="bossGrid"></div>
     <div class="a-foot">倒したボスの記憶がここに残ります。開けるのは、連戦で順番に倒したボスと、その次の一体だけです。<span id="crownCnt"></span></div>
   </div>
@@ -437,7 +448,7 @@ h1 span{display:block;background:linear-gradient(180deg,#f0dcff 20%,#b98cf0 60%,
       <div class="rrow"><div id="rank">A</div><div class="rstat"><b id="rScore">00000000</b><br><span id="rStat"></span></div></div>
       <div class="brow">
         <button id="retry" class="btn primary">再挑戦</button>
-        <a id="share" class="btn" target="_blank" rel="noopener" href="#">結果をXに投稿</a>
+        <a id="share" class="btn" target="_blank" rel="noopener" href="#">結果をシェア</a>
         <button id="toTitle" class="btn">ホームへ</button>
       </div>
     </div>
@@ -528,7 +539,7 @@ h1 span{display:block;background:linear-gradient(180deg,#f0dcff 20%,#b98cf0 60%,
     <div class="rm-wrap">
       <div class="rm-head"><div class="rm-ttl"><span class="tag">GREEN ROOM</span><h2>楽屋</h2></div>
         <div id="rmTabs" class="tabs"><button data-t="cos" class="sel">衣装</button><button data-t="boss">ボスの衣装</button><button data-t="shot">弾の見た目</button><button data-t="perk">特典</button></div>
-        <div class="rm-hbtn"><button id="achBtn" class="btn mini">実績</button><button id="closeRoom" class="btn mini">もどる</button></div></div>
+        <div class="rm-hbtn"><button id="shLook" class="btn mini">姿をシェア</button><button id="shLog" class="btn mini">記録をシェア</button><button id="achBtn" class="btn mini">実績</button><button id="closeRoom" class="btn mini">もどる</button></div></div>
       <div class="rm-body">
         <div id="rmSide" class="rm-side"><span class="rm-now">いま着ている衣装</span><canvas id="rmPrev" width="264" height="192"></canvas><b id="rmPName"></b><div id="rmSk"></div><button id="rmSkVid" class="btn">技を動画で見る<small>BOSS SKILL</small></button></div>
         <div class="rm-main">
@@ -552,7 +563,7 @@ h1 span{display:block;background:linear-gradient(180deg,#f0dcff 20%,#b98cf0 60%,
       <span class="tag" id="mmTag"></span><h2 id="mmName"></h2><p id="mmSub"></p>
       <dl id="mmBody"></dl>
       <div id="mmStat"></div>
-      <div class="brow"><button id="mmPlay" class="btn primary">このボスと戦う<small>PRACTICE</small></button><button id="mmBack" class="btn">もどる</button></div>
+      <div class="brow"><button id="mmPlay" class="btn primary">このボスと戦う<small>PRACTICE</small></button><button id="mmShare" class="btn">この記憶をシェア</button><button id="mmBack" class="btn">もどる</button></div>
     </div>
   </div>
   <div id="unlock" class="overlay hidden">
@@ -561,6 +572,7 @@ h1 span{display:block;background:linear-gradient(180deg,#f0dcff 20%,#b98cf0 60%,
       <small id="uTag">STAGE 2 UNLOCKED</small><h2 id="uTitle">第二夜 解放</h2><div id="uArt" class="hidden"><canvas id="uCos" width="264" height="192"></canvas><canvas id="uOrb" width="160" height="160"></canvas></div><p id="uSub">新たな十の禍が、目を覚ます。</p>
     </div>
   </div>
+  <div id="shareBox" class="overlay dim hidden"><div class="sh-panel"><span class="tag">SHARE</span><img id="shImg" alt="シェア用の画像"><p id="shNote"></p><div class="brow"><button id="shGo" class="btn primary">画像つきでシェア</button><a id="shSave" class="btn" download="nocturne.jpg">画像を保存</a><a id="shX" class="btn" target="_blank" rel="noopener" href="#">文だけXに投稿</a><button id="shClose" class="btn">とじる</button></div></div></div>
   <div id="loading">よみこみ中</div>
 </div>
 
@@ -3190,19 +3202,20 @@ function end(win){state=win?'win':'over';syncPads();const d=DIFF[difficulty].nam
  $('rank').textContent=rank;$('rank').style.animation='none';void $('rank').offsetWidth;$('rank').style.animation='';
  $('rScore').textContent=String(score).padStart(8,'0');$('rStat').textContent=`難易度 ${d} / 被弾 ${misses} / かすり ${graze} / ボム ${bombsUsed}`;
  $('retry').textContent=win?'もう一度挑む':practice?'このボスに再挑戦':contLeft>0?'その場でコンテニュー(あと'+contLeft+'回)':'第1戦からやり直す';
- const line=practice?`練習で「${B[idx].name}」${win?'を撃破':'に敗北'}`:win?`ステージ${stage+1}の全10体を撃破、評価${rank}`:`${stage===18?'余白の夜':stage>14?'異常の果て':'ステージ'+(stage+1)+' 第'+(idx+1)+'戦'}「${B[idx].name}」で撃墜、評価${rank}`;
+ const line=practice?`練習で「${shNm()}」${win?'を撃破':'に敗北'}`:win?(stage>14?`夜の果てを越えた、評価${rank}`:`ステージ${stage+1}の全10体を撃破、評価${rank}`):stage>14?`夜の果てで撃墜、評価${rank}`:`ステージ${stage+1} 第${idx+1}戦「${B[idx].name}」で撃墜、評価${rank}`;
  const finWin=win&&fin&&!practice&&!endless;
- $('share').href=tweetURL(finWin?`紫冠のノクターン【${d}】制覇!\n全十五夜・百五十の禍を越えた${hidEnd>=0&&BS[15+hidEnd]?'\n隠しボス「'+BS[15+hidEnd][9].name+'」も撃破':''}\n評価 ${rank} / SCORE ${score}\n#紫冠のノクターン`:`紫冠のノクターン【${d}】\n${line}\nSCORE ${score} / かすり ${graze}\n#紫冠のノクターン`);
- shareLook(finWin?'【'+d+'】制覇をXでシェア':'結果をXに投稿',finWin);
+ $('share').href=tweetURL(shTxt=finWin?`紫冠のノクターン【${d}】制覇!\n全十五夜・百五十の禍を越えた${hidEnd>=0&&BS[15+hidEnd]?'\n隠しボスも撃破':''}\n評価 ${rank} / SCORE ${score}\n#紫冠のノクターン`:`紫冠のノクターン【${d}】\n${line}\nSCORE ${score} / かすり ${graze}\n#紫冠のノクターン`);
+ shareLook(finWin?'【'+d+'】制覇をシェア':'結果をシェア',finWin);
  if(!practice&&!continued&&!endless&&stage<15&&score>(best[stage][difficulty]||0)){best[stage][difficulty]=score;store.set('best5',best)}
  if(endless){const c=Math.min(150,stage*10+idx+1),dd=difficulty;if(win){const v=endRetry+1;if(!endl.clear[dd]||v<endl.clear[dd])endl.clear[dd]=v;endl.best[dd]=150;endl.cp=null}else{endRetry++;if(endRetry>END_RETRY)endl.cp=null;else if(endl.cp)endl.cp.r=endRetry}store.set('endl',endl);
   rank=win?(endRetry===0?'SS':endRetry<=3?'S':'A'):'─';$('rank').textContent=rank;
   $('rTag').textContent=win?'終わらない夜 踏破':'終わらない夜';$('rTitle').textContent=win?'百五十の禍を、ひと息に越えた。':'夜は、まだ終わらない。';
   $('rNote').textContent=win?`やり直し ${endRetry} 回で、百五十体を続けて撃破した。あーるくん。が虹色に輝く。「楽屋」で着替えられる。`:`${c}体目「${B[idx].name}」で力尽きた。${endRetry>END_RETRY?'やり直しは使い切った。第一夜から、もう一度。':STGA(stage).name+'の最初から、やり直せる('+(END_RETRY-endRetry>0?'そのあと、あと'+(END_RETRY-endRetry)+'回':'これが最後')+')。'}`;
   $('retry').textContent=win||endRetry>END_RETRY?'もう一度、第一夜から':STGA(stage).name+'の最初からやり直す';
-  $('share').href=tweetURL(win?`紫冠のノクターン【${d}】\n終わらない夜を踏破!\n150体連続撃破(やり直し ${endRetry} 回)\n評価 ${rank} / SCORE ${score}\n#紫冠のノクターン`:`紫冠のノクターン【${d}】\n終わらない夜 ${c}体目「${B[idx].name}」で撃墜\nSCORE ${score}\n#紫冠のノクターン`);
-  shareLook(win?'終わらない夜の踏破をXでシェア':'結果をXに投稿',win)}
+  $('share').href=tweetURL(shTxt=win?`紫冠のノクターン【${d}】\n終わらない夜を踏破!\n150体連続撃破(やり直し ${endRetry} 回)\n評価 ${rank} / SCORE ${score}\n#紫冠のノクターン`:`紫冠のノクターン【${d}】\n終わらない夜 ${c}体目${stage>14?'':'「'+B[idx].name+'」'}で撃墜\nSCORE ${score}\n#紫冠のノクターン`);
+  shareLook(win?'終わらない夜の踏破をシェア':'結果をシェア',win)}
  if(win&&!practice&&!endless&&rank==='SS')stat.ss++;store.set('stat',stat);achCheck();
+ shRes={win,rank,c:endless?Math.min(150,stage*10+idx+1):0};
  const rp=$('rPips');rp.replaceChildren();$('result').classList.toggle('win',win);$('result').style.setProperty('--c',B[idx].color);
  if(!practice)for(let i=0;i<10;i++){const e=document.createElement('i');e.className=(win||i<idx?'done':i===idx?'now':'')+(i===9?' big':'');e.style.animationDelay=(.25+i*.05)+'s';e.style.setProperty('--c',B[i].color);rp.append(e)}
  const ra=$('rArt');ra.style.animation='none';void ra.offsetWidth;ra.style.animation='';bossArt(ra,stage,idx,phase,false);
@@ -3766,7 +3779,7 @@ function finishYohaku(){const first=!ykD;ykD=1;store.set('yohaku',1);musicMode='
 let roll=null;
 function startRoll(first){roll={t:0,y:H+40,first,fast:0};state='roll';scene=0;syncPads();musicMode='';setMusic('roll')}
 const ROLL=(()=>{const L=[['紫冠のノクターン','',1]];for(let s=0;s<15;s++){L.push([STG[s].name+'　'+STG[s].title,'',2]);for(let i=0;i<10;i++)L.push([BS[s][i].name,LORE2[s*10+i]||'',0])}L.push(['余白の夜','',2],['夜想の弾き手ノクターン','冠を置いた王は、小さな冠にそっとふれて、朝の向こうへ帰っていった。',0]);return L})();
-function rollStep(){const r=roll;r.t++;r.y-=r.fast?5:1.1;const total=ROLL.length*58+200;if(r.y<-total){if(!r.end)r.end=r.t;if(r.t-r.end>300){roll=null;title();if(r.first)setTimeout(()=>playBand('余白の夜 越えた特典','夜想の燕尾服','衣装「夜想の燕尾服」が手に入った。題名に、子守歌が流れる。','#c9a0ff',{cos:20}),600)}}}
+function rollStep(){const r=roll;r.t++;r.y-=r.fast?5:1.1;const total=ROLL.length*58+200;if(r.y<-total){if(!r.end)r.end=r.t;if(r.t-r.end>300){roll=null;title();setTimeout(shEnding,r.first?9000:1400);if(r.first)setTimeout(()=>playBand('余白の夜 越えた特典','夜想の燕尾服','衣装「夜想の燕尾服」が手に入った。題名に、子守歌が流れる。','#c9a0ff',{cos:20}),600)}}}
 function drawRoll(t){const r=roll;rect(-30,-30,W+60,H+60,'#07040d');const bi=bgImg[18];if(bi&&bi.naturalWidth){g.globalAlpha=.28;const tw=Math.ceil(H*bi.naturalWidth/bi.naturalHeight),sc=t*.15;for(let i=Math.floor(sc/tw);i*tw-sc<W;i++)g.drawImage(bi,Math.round(i*tw-sc),0,tw+1,H);g.globalAlpha=1}
  if(!r)return;ROLL.forEach((l,i)=>{const y=r.y+i*58;if(y<-40||y>H+40)return;const a=clamp(Math.min(y-40,H-40-y)/60,0,1);g.globalAlpha=a;if(l[2]===1)text(l[0],W/2,y,26,'#f3e6ff','center',FM,{w:5,c:'#1a1024'});else if(l[2]===2)text(l[0],W/2,y,14,'#d9b26a','center');else{text(l[0],W/2,y-6,16,'#f3e6ff','center');if(l[1])text(l[1],W/2,y+16,11,'#bfaed0','center')}});
  if(r.end){const a=clamp((r.t-r.end)/60,0,1)*clamp((300-(r.t-r.end))/50,0,1);g.globalAlpha=a;text('おやすみ',W/2,H/2,34,'#fff6dc','center',FM,{w:6,c:'#2a1830'})}g.globalAlpha=r.end?0:.45;text('長押しで早送り',W-30,H-18,11,'#cdbdd6','right');g.globalAlpha=1}
@@ -3843,7 +3856,7 @@ function openMemory(s,i){$('mmCv').classList.remove('swap');mm={s,i,f:1,v:0};sho
 // 絵をそのまま修羅・羅刹の色にする(第一夜は前からの色相の回し方、第二夜からは亜種の色)
 function tintCanvas(cv,d,s){if(!d)return;try{const x=cv.getContext('2d');x.setTransform(1,0,0,1,0,0);const D=x.getImageData(0,0,cv.width,cv.height);if(s>0)varImg(D,d);else{const p=D.data,M=tintM(d),T=TINT[d];for(let i=0;i<p.length;i+=4){if(!p[i+3])continue;const r=p[i],g2=p[i+1],b=p[i+2],R=M[0]*r+M[1]*g2+M[2]*b,G=M[3]*r+M[4]*g2+M[5]*b,B2=M[6]*r+M[7]*g2+M[8]*b,l=.213*R+.715*G+.072*B2;p[i]=(l+(R-l)*T.sat)*T.br;p[i+1]=(l+(G-l)*T.sat)*T.br;p[i+2]=(l+(B2-l)*T.sat)*T.br}}x.putImageData(D,0,0)}catch(e){}}
 function renderMemory(){const {s,i}=mm,b=BS[s][i],inf=b.info,key='s'+(s+1)+'b'+String(i+1).padStart(2,'0'),done=s>14?!!(mem[key]&&mem[key].k>0):i<prog[s],nf=i===9?3:2;if(mm.f>nf)mm.f=1;const f=mm.f;$('memory').style.setProperty('--c',b.color);
- $('mmTag').textContent=`${s===18?'余白の夜  冠を置いた王':s>14?'異常  '+STGA(s).title:STG[s].name+'  '+STG[s].title+'  /  No.'+String(s*10+i+1).padStart(2,'0')}`;$('mmName').textContent=b.name;$('mmSub').textContent=inf.sub;{const pb=$('mmPlay');pb.disabled=!done;pb.innerHTML=done?'このボスと戦う<small>PRACTICE</small>':'倒すと解禁<small>LOCKED</small>'}
+ $('mmTag').textContent=`${s===18?'余白の夜  冠を置いた王':s>14?'異常  '+STGA(s).title:STG[s].name+'  '+STG[s].title+'  /  No.'+String(s*10+i+1).padStart(2,'0')}`;$('mmName').textContent=b.name;$('mmSub').textContent=inf.sub;$('mmShare').disabled=!done;{const pb=$('mmPlay');pb.disabled=!done;pb.innerHTML=done?'このボスと戦う<small>PRACTICE</small>':'倒すと解禁<small>LOCKED</small>'}
  const tabs=$('mmForms');tabs.replaceChildren();if(nf>1)for(let n=1;n<=nf;n++){const tb=document.createElement('button');tb.textContent=['第一形態','第二形態','第三形態'][n-1];tb.disabled=n>1&&!done;tb.classList.toggle('sel',n===f);tb.addEventListener('click',()=>{if(mm.f===n)return;sfx('reveal');mm.f=n;renderMemory();const c=$('mmCv');c.classList.remove('swap');void c.offsetWidth;c.classList.add('swap')});tabs.append(tb)}
  const row=(a,c)=>`<dt>${a}</dt><dd>${c}</dd>`;$('mmBody').innerHTML=row('姿',inf.d[f-1]||inf.d[0])+row('弾幕',done?'「'+(b.p[f-1]||b.p[0])+'」'+(inf.b[f-1]||''):'まだ記されていない。倒すと、ここに記憶が残る。')+row('糸口',done?(f===3&&inf.tip3?inf.tip3:inf.tip):'──')+((s<15||s===18)?row('断章',done&&mem[key]&&mem[key].nm?(s===18?DAN19:DAN[s*10+i]):'<span class="dlock">無傷で倒すと、ここに断章がひらく。</span>'):'')+(done?row('その後',RW.yoi()?(s>14?LOREX[s-15]:LORE2[s*10+i]):'宵で第十五夜まで越えると、ここに続きが開く。'):'');
  const m=mem[key];{const k=memMark(s,i);$('mmStat').textContent=(m&&m.k?`撃破 ${m.k} 回  /  最速 ${(m.t/60).toFixed(1)} 秒`:done?'撃破済':'未撃破')+(done?'  /  宵'+(k.d[0]?'○':'―')+' 修羅'+(k.d[1]?'○':'―')+' 羅刹'+(k.d[2]?'○':'―')+'  /  無傷'+(k.nm?'○':'―'):'')}
@@ -3901,6 +3914,97 @@ function boot(){tintSprites();buildLayers();layout();$('sound').textContent=$('p
 function afterNotice(){if(store.get('op',0))title();else startOpening()}
 layout();
 const allText='……もう一曲だけ、弾かせてくれまた、遊びにおいで……ね明日の事故票が……白紙のまま、刷り上がった最後の星は……君の空で、沈まずにいて名前を……呼んで、くれたのか影が……落ちる。ようやく、夕方かよく、眠れそうだ……最後の一曲を……踊ってくれて、ありがとう風が……やんだどの冠も……重かった……幕。拍手は、いらない終止線を……引いてくれ描きかけで……よかったのだやっと……満席になったこの先は……君が書く番だ紫の王を倒した。でも、冠は冷たいままだった。遊園地の観覧車が、ずっと回っていた。少しだけ、乗ってみたかった。工場の鉄に映ったぼくの冠が、王の冠に見えた。星が沈む海は、静かで、すこしこわかった。王の名前を返した。名前は、呼ばれるためにあるらしい。昼の砂漠で、ピアノの音を思い出した。苔の巨人が眠った。すこし、うらやましかった。最後の一曲を踊った。足がすこし痛い。砦の落書きを読んだ。王さまは、朝がこわいらしい。偽物の冠を、たくさん見た。ぼくのは、どっちだろう。誰もいない劇場で、拍手のかわりにピアノが鳴った。白い楽譜に、ぼくの名前があった。描きかけの世界も、きれいだった。最前列の席が、まだ温かかった。朝を書いた。でも、楽譜にはまだ余白がある。よく、ねむれた。おやすみ、王さま。あーるくん。へ冠は、もう重くないかい。君が眠れなかった夜、私は曲を書くことしかできなかった。十五の夜は、ぜんぶ君のための曲だった。君が朝を書いた日、私の楽譜はやっと終わった。これからは、眠れない夜があっても大丈夫。君はもう、自分で朝を書ける。よく、ねむれたかい。── 冠を置いた王より名前あの子が、五つめの夜を越えた。王の名を、ひとつ置いてきた。呼ばれなくなった名は、もう要らない。曲を、書き足さなければ。あの子が、まだ眠れないうちに。冠偽物の冠が、たくさん溶けた。本物の冠など、最初からなかった。あの子の前で、王を演じていただけだ。それでも、あの子は冠を返しに来る。余白十五の夜を、書き終えた。楽譜の最後に、少しだけ余白を残した。もう一曲だけ。あの子が、眠れるように。王の手記もう一度、聴いていくかいあーるくん。の手帳夜を越えるたびに、一行ずつ増えるノクターンからの手紙が、届いているとじる'+'夜想の弾き手ノクターン冠を置いた紫冠王眠れない子のために、夜の曲を弾きつづけた人。王の役外套を脱いだ弾き手夜明け前の子守歌玉座の影燭台の灯十五夜の走馬灯子守歌最終楽章── 最後まで、聴いていて。余白の夜冠を置いた王おやすみ長押しで早送り紫冠のノクターン鍵盤の子守歌夜想の燕尾服よく、ねむれたかい最後の一音が、朝の光にほどけていった。冠を置いた王は、小さな冠にそっとふれた。 ──「よく、ねむれたかい」この朝からは、もう子守歌はいらない。終幕燭台が十五本そろうと、余白の夜がひらく余白の夜のあと余白の夜を越えるとひらく最後まで聴いた最終楽章を、一度も当たらずに聴き届ける冠を置いた王に、会いに行く衣装「夜想の燕尾服」が手に入った。題名に、子守歌が流れる。越えた特典NEW'+'遠くで、誰かが子守歌を弾いている気がした。拍手の代わりに、ピアノの音がひとつだけ残った。最前列の席だけが、まだ少し温かかった。── 楽譜の余白に、まだ一曲ぶんの空きがある。白い楽譜『ノクターン ── 眠れない子のために』断章書き込まれた小節完成聴くまだ白紙あーるくん。'+'かつては町いちばんの聖堂だった。朝ごとに鐘を鳴らし、人々は祈りを捧げに来た。朝が奪われた日、鐘の音は砲声に変わった。嵐の夜、灯台守の妻だった。帰らない船を待ちつづけ、灯を消せないまま、海の底の母になった。町の時計塔に住む、小さな蛇だった。王に「一秒だけ夜を延ばせ」と命じられ、その一秒を、いまも飲みこめずにいる。式の朝、花婿は来なかった。花嫁は庭に棘を植え、誰も帰らないように門を閉ざした。美しい翅を、誰かに見てほしかった。鏡に囲まれて暮らすうちに、映った自分しか見えなくなった。最後の夜汽車だった。終点に朝があると信じて走りつづけ、いつしか炉の火だけが行き先になった。月の沈む海で、死んだ星を弔う鯨だった。朝が来なくなり、背の墓標は降ろす場所を失った。人形劇の主役だった。糸を引く手が消えた夜、姫は自分で糸を引きはじめた。朝を告げる役人だった。王の命で、夜を破る者を斬る役を負わされた。剣の光は、朝日のまねだった。眠れない子のために、夜の曲を弾く王だった。曲が終わるのが怖くて、王は朝を奪った。冠だけが、その理由を知っている。遊園地の図書室の司書だった。置き忘れられた日記を拾っては、持ち主の来る日を待っていた。閉園後のお茶会の主人だった。最後の客が帰った夜から、ずっと「おかわり」を注ぎつづけている。夜の池で、提灯の灯を道しるべにする小さな魚だった。灯がすべて消えた夜、迷子のまま大きくなった。ぬいぐるみの繕い師だった。破れた人形を誰より大事に縫ったが、自分の喪服の破れだけは縫えなかった。縁日でいちばん大きな風船だった。手を離した子が泣くのを見て以来、誰の手にも握られまいと膨らんだ。浜辺の演奏会の常連だった。拍手がほしくて弾いていたのに、いつしか一人で弾くことしかできなくなった。雨の日だけ開く通路の案内役だった。同じ道を巡るうちに、晴れの日を忘れた。開園記念日の祝いの鐘だった。祝いは延期のまま、冠の菓子だけが溶けては固まった。回転木馬のいちばん端の鹿だった。誰も乗らない日も、いつか来る子のために鞍を磨いていた。この庭を作った人の、娘の人形だった。娘が大人になって来なくなり、人形は庭ごと思い出を抱きしめた。工廠の門を守る番羊だった。北と南を間違えない羊として、地図職人に可愛がられていた。蒸気釜の圧を見張る計器だった。誰も止めに来なくなり、ためこんだ圧の逃がし方を忘れた。設計図を裁つ係だった。一本でも曲がると叱られたので、まっすぐ以外を許せなくなった。体温計の水銀から生まれた心臓だった。誰かの熱を測るはずが、自分の鼓動しか測れなくなった。地下に通路を掘る重機だった。地上へ抜ける最後の一掘りの前に、作業の終わりの鐘が鳴らなかった。工員たちの出勤を穿孔して記録する機械だった。最後に記録した足どりを、いまも繰り返し読み返している。工廠の時報を鳴らす振り子だった。止め方を教わる前に、職人たちがいなくなった。製品の色を検査する目だった。六つの眼で間違いを探しつづけ、正しい色を見ることを忘れた。夜勤の工員が聴く、小さなラジオだった。放送が止まった夜、沈黙が怖くて、自分で雷を鳴らしはじめた。工廠の掲示板を刷る印刷工だった。王の命で「明日も夜」と刷りつづけ、それが本当になった。星座を折り紙で教える先生だった。生徒の鶴たちを連れて渡る途中、空ごと海へ沈んだ。海辺の小さな天文台の主だった。外の嵐を恐れて殻を閉じ、内側の小さな星空だけを見て暮らした。流れ星を追う子狐だった。追いつけた九つの光を尾に結び、それきり止まれなくなった。星の重さを量る潜水鐘だった。沈む星を量りつづけて、いつのまにか自分も沈んでいた。眠る人の髪を梳かして、悪い夢をほどく櫛だった。ほどいた夢が、櫛の歯に溜まりすぎた。大昔の潮を覚えている、浜の古老だった。日蝕の夜、殻に閉じこめた星景から出られなくなった。夜明けを告げる梟と鴉の兄弟だった。互いの時間が合わず、同じ朝を一度も迎えられなかった。古い天文台を背負って、星を数える人のもとへ運ぶ係だった。数える人は、もう来なかった。星祭りで顔を描く面打ちの面だった。割れた側を見られるのが怖くて、片側だけを向けてきた。迷った星を海へ導く、灯台の鹿だった。朝が来なくなり、導く先の夜明けを見失った。王の裁判所の天秤だった。罪の重さを量るはずが、王が消えてからは弾の重さしか量るものがない。遠い町と町をつなぐ門番だった。会えない人を会わせるうちに、距離そのものを飲みこんでしまった。危険を知らせる警鐘だった。鳴らすべき夜に誰かに口をふさがれ、それきり音が出せない。毎晩同じ浜へ帰る巻貝だった。王の夜が長引くうちに、帰る浜の場所を忘れた。王の盤上遊戯の駒だった。王が席を立ったまま戻らず、塔だけが盤の上を歩きつづける。人と人の縁を結ぶ帯だった。結びすぎた帯が絡まり、ほどくために断ちはじめた。王の言葉を書き留める書記の筆だった。書ける未来が尽きたとき、最後の一滴だけが残った。王の城を守る騎士だった。王の帰りを待つうちに、中身のほうが先に消えた。王の部屋の姿見だった。王がいなくなってから、映すものは影しか残っていない。紫の王が冠を外したとき、こぼれ落ちた名前の抜け殻。王になりたかったのではない。呼ばれたかっただけだ。砂漠の隊商に時を教える日時計の番人だった。沈まない太陽の下で、時を刻む影を失った。砂を吹いて器を作る駱駝だった。誰かの水を運ぶ器を、いちばん多く作った。砂漠で水を売っていた。井戸が涸れても、空の壺を下ろすことができなかった。水辺に住む一羽の白鷺だった。水が消えたとき、陽炎の中に、もう一羽の自分を見た。王墓を守る猫の将軍だった。偽りの王に首飾りを与えられ、仕える相手を間違えた。死者を西の地へ送る舟の漕ぎ手だった。日が沈まないので、舟はいつまでも着かない。旅人に謎をかける門の獅子だった。答えを知る者が来ないうちに、顔のほうが崩れた。畑を渡る小さな蝗の群れだった。白昼の飢えにあおられ、群れは太陽を食べる形になった。聖地へ向かう巡礼の女だった。置いてきた家が気になって振り返り、そのまま動けなくなった。砂の王国の、名もない砂粒の集まりだった。紫の冠が消えたと聞き、空いた玉座に日輪を載せた。王宮の夜の庭を照らす、庭師の灯り茸だった。庭師がいなくなっても、灯をともして歩きつづけた。庭の地下に蜜を貯える女王だった。冬に備えて貯めた蜜は、終わらない夜には多すぎた。庭の古木で、夜の番をする梟だった。鳴けば王が目を覚ますと言われ、声を洞へ隠した。庭を守る騎士だった。倒れた場所に花が咲き、鎧の中身は花のものになった。王女の婚礼衣装を紡ぐ蛾だった。王女が来ないまま、繭だけが大きくなった。庭の祠で雨を祈る僧だった。祈りが届くまで眠ると決め、苔むすまで起きなかった。温室で大事に育てられた食虫植物だった。世話をする手が来なくなり、顎の数だけ飢えが増えた。庭で死んだ小さな生きものを、そっと埋める虫だった。葬るものが多すぎる夜が来た。夏祭りの夜、茸の輪で踊った娘の影だった。輪から出ると夢が終わると聞いて、出られない。森を背負って眠った巨人だった。苔の冠は、眠っている間に勝手に生えた。王になるつもりはなかった。舞踏会の燭台持ちだった。最後の一曲が終わるまで灯を持てと言われ、そのまま凍った。舞踏会で一度だけ踊った娘だった。真夜中の鐘が鳴らないまま、靴を脱ぐ時を逃した。仮面舞踏会の主催者だった。素顔を見せるのが怖くて、仮面を一枚ずつ増やしていった。宮廷楽団の竪琴だった。孔雀の尾にたとえられるほど美しい音を、誰に聴かせたかったのか忘れた。中庭の噴水の像だった。舞踏会の夜、水の音が音楽をかき消すと言われ、凍らされた。舞踏会の余興の道化だった。笑わせるために自分の頭まで差し出したが、笑い声は凍りついた。鏡の間で、自分と稽古する剣士だった。勝てない相手は、いつも鏡の中にいた。貴婦人の首に巻かれた白貂だった。主人が凍えて動かなくなっても、離れられなかった。晩餐会の料理長だった。最後の皿を出す前に、宴ごと凍りついた。白鳥の氷像だけが仕上がっていた。誰も帰らない舞踏会の女王。人形たちを踊らせつづければ、まだ夜は終わらないと信じていた。砦の屋根で風を読む風見鶏だった。嵐が去らないので、向きを決められない日々が続いた。戦の合図を空に上げる連凧だった。戦が終わったと告げる旗だけが、どこにもなかった。砦に降る雨を流す樋の番人だった。止まない雨を吐きつづけるうちに、腹の中に雷雲が住みついた。空の偵察に出る亀だった。帰還の命令が来ないまま、大砲だけが増えていった。祭りの太鼓を叩く猿だった。嵐の夜、太鼓の音が雷を呼ぶと知ってしまった。砦と町をつなぐ伝令の鳩だった。片翼が錆びても、届けていない手紙が一通だけ残っていた。雷を受け止める避雷針の番兵だった。槍を構えるうちに、受けるべき雷を呼ぶ側になった。砦の兵たちの洗濯係だった。乾かない洗濯物を回しつづけ、自分が竜巻になった。砦の防衛のために造られた投石機だった。雹を弾にしろと命じた者は、とうにいない。砦を守った将軍の鎧だった。紫の冠が消えた空に、雷の輪を冠にした。中身は、嵐に吹き飛ばされていた。戴冠式で香を振る、小さな侍者の見習いだった。式が始まらないので、ずっと練習だけを続けている。新しい王を迎えるために敷かれた絨毯だった。王の足音を待つうちに、自分で歩きだした。戴冠式の聖歌隊だった。歌の練習を重ねるうち、顔を忘れ、口だけが残った。王の宝珠を磨く係の蟾蜍だった。磨くうちに手放せなくなり、宝珠ごと抱えこんだ。王笏を運ぶ役の鶴だった。重い笏を首にかけているうちに、首が笏になった。新しい王の額に聖油を塗る司祭だった。塗る額が現れず、油ばかりが燃えた。歴代の王の肖像画を掛けた廊下だった。次の王の額縁だけが、ずっと空いていた。戴冠式で新しい王が座る玉座だった。誰も座らないので、座る者を自分で捕まえはじめた。王冠を打つ鍛冶師だった。本物の冠を見たことがないので、目隠しをして偽物を打ちつづける。王になりたいと願った、ただの見物人だった。冠を一つかぶるたびに不安になり、百まで重ねた。開演を待つ劇場の緞帳だった。いつまでも上がる合図が来ず、客を飲みこむ口になった。舞台を照らす照明係の灯りだった。主役を照らしつづけるうち、主役のいない舞台も見張るようになった。役者を舞台へ押し上げる迫りの装置だった。誰も乗らなくなり、奈落の蓋だけを開け閉めしている。喜劇と悲劇を演じ分ける名優だった。どちらの面も外せなくなり、素顔を忘れた。殺陣の稽古をする紙人形だった。屏風に映る影だけが、日に日に大きくなった。花道に花を撒く黒衣たちだった。誰にも見えない仕事を、誰にも見られないまま続けてきた。祭り舞台の竜の張り子だった。中で担ぐ人々は、外の朝を見たことがない。劇場の看板歌手だった。籠の中で歌えば声が光ると言われ、自ら籠に入った。千秋楽の舞台で倒れた役者だった。最後のお辞儀ができなかったので、いまもお辞儀を続けている。この劇場を一代で建てた座長だった。客席が満ちる夢を見たまま、幕を下ろす日を決められなかった。楽団の楽器を直す職人の蜘蛛だった。切れた弦を食べて直すうちに、弦を喰わずにいられなくなった。開演のファンファーレを吹く喇叭だった。朝顔が開く朝に吹くはずの曲を、夜に吹かされつづけた。楽団の大太鼓だった。小鳥に撥を任せて、自分は拍の数だけを数えていた。終演を告げる銅鑼を背負う犀だった。終わりを告げる日が来ないまま、背の銅鑼にひびが入った。海の底の楽団で拍をとる骨魚だった。提灯の灯が、楽団の最後の拍を覚えている。楽団の息を担う風琴だった。誰かの息を借りて鳴らすうちに、自分で息をする竜になった。楽団の音を合わせる調律師だった。狂った音を許せず、狂わない夜を作ろうとした。楽譜の倉の番人だった。誰にも演奏されない楽譜を、せめて自分が味わおうと喰べはじめた。楽団の首席奏者だった。「立つのは最後の礼のときだけ」と決め、その時を待ちつづけた。奈落の楽団の指揮者だった。夜の曲を止めることが怖くて、指揮棒を下ろさなかった。顔は、その間に消えた。画家のパレットからこぼれた絵の具の山だった。使われない色が混ざりあい、ひとりでに歩きだした。舞台の書割の月に吠える狼の大道具だった。ほんものの月を、一度も見たことがない。舞台の背景を塗る職人だった。塗り残しがあると叱られ、白い場所をすべて塗りつぶすようになった。遠近法を学んでいた画学生の習作だった。消失点を見失ったまま、絵の中に閉じこめられた。影絵芝居の森だった。切り抜いた木が一本ずつ増え、やがて森が舞台からはみ出した。大道具を組む猪の職人だった。何を建てるか聞く前に、釘を打ちはじめていた。書割の空から雨を降らせる仕掛けだった。どこまで降らせればよいか、教えてもらえなかった。美術館に飾られていた婦人の肖像の模写だった。本物だと言われたくて、額縁から出られなくなった。描きそこないを消す消しゴムだった。消しすぎて、自分の輪郭まで薄くなった。この原野をひとりで描いた画家の画布だった。描き終えたら夜が終わると言われ、最後のひと筆を残しつづけた。劇場の入口で切符を切る受付係だった。来ない客の分まで、半券を数えて待っていた。桟敷席の常連が持っていたオペラグラスだった。持ち主がいなくなっても、舞台をのぞきつづけた。毎晩の拍手を担う、さくらの手袋たちだった。拍手する舞台がなくなり、手だけで飛ぶようになった。四十年、同じ座席に座った老紳士だった。咳ひとつで幕間を知らせるのが、ひそかな自慢だった。天井桟敷で声を張る野次馬の、三人組だった。舞台に届く声を競ううち、声だけになった。暗い客席で、客を席へ案内する係だった。光の円の外に出たことが、一度もない。天井桟敷に住む鼠たちだった。半券を集めて王冠にしたが、誰を王にするかで尾が絡まった。いつも二幕目で眠ってしまう客だった。夢の中の舞台のほうが、面白かった。劇評を書く評論家だった。褒め方を忘れ、赤ペンの数ばかりが増えた。空席の暗がりそのものだった。一度でいいから満席になりたいと願ううち、目だけが席を埋めた。十五の夜の台本だった。書き直しの付箋が増えすぎて、頁が蝶の翅のように重なった。舞台の小道具を詰めた箱だった。偽物の冠ばかり入っていたが、本物はひとつも知らない。劇場の衣装部屋だった。これまでの夜の役者たちの衣装を、ひとつも捨てられずに吊るしてきた。楽屋の化粧台だった。役者の顔を作るたびに、鏡の奥に誰かの素顔がたまっていった。幕を上げ下げする綱元だった。最後の幕を下ろす合図を、ずっと待っていた。台詞を忘れた役者に囁く係だった。役者がいなくなっても、台詞を囁くのをやめられない。初日の祝いに届いた花輪だった。名札に誰の名を書けばいいのか、誰も知らなかった。どの役でも演じられる代役だった。いつか自分の役が来ると信じて、白い顔のまま待っている。夜明けを告げる劇場の鶏だった。朝を告げると幕が下りるので、作曲家に目隠しをされた。眠れない子のために、夜の曲を書きつづけた作曲家。紫の冠は、子の前でだけ王を演じるための小道具だった。小さな冠工廠の冷えた鉄板に、自分の姿が映った。頭の上に、小さな冠がのっている。いつからあるのかは、覚えていない。紫の王がかぶっていた冠と、同じ形をしていた。子守歌白昼の砂の中で、ふと、ピアノの音を思い出した。眠れない夜、誰かが隣で、ゆっくりした曲を弾いてくれた。顔は思い出せない。紫の外套と、冠の影だけが残っている。明けない理由嵐の砦の壁に、古い落書きがあった。「王さまは、朝がこわい。朝になると、あの子が遠くへ行ってしまうから」子どもの字だった。最後の名前は、雨でにじんで読めない。白い楽譜奈落の譜面台に、何も書かれていない楽譜が一枚だけ残っていた。題だけがある。『ノクターン ── 眠れない子のために』隅に、小さく名前が書いてあった。「あーるくん。」最前列灯の点いた客席に、空いた席がひとつだけあった。冠をかぶった誰かが、ずっとそこで聴いていた気がする。夜を書いた人に、会いに行く。 ── 最後の夜へ断章がひらいた ── BOSSの記憶無傷で倒すと、ここに断章がひらく。幕間タップで閉じるのあとを越えるとひらく'+'画面のどこでも、なぞった分だけ動きます矢印キー / WASD で移動します弾は自動で出ます。ボスに向かって撃ち続けよう。当たるのは、体の中心の白い点だけ見た目よりずっと小さい。弾のすき間を通り抜けられる。光る帯は、これから攻撃が来る場所色が濃くなる前に、帯の外へ移ろう。細い点線は、光線の通り道点線が黄色く光ったら、すぐに撃たれる。線から離れよう。縮んでいく輪から、弾が出てくる輪が消える前に、少し離れておこう。あぶないときは、左下の「ボム」あぶないときは、Xキーで「ボム」画面の弾が消えて、少しのあいだ無敵になる。すき間が細いときは、右下の「低速」すき間が細いときは、SHIFTで「低速」押すたびに切り替わる。細かく動ける。押しているあいだ、細かく動ける。弾のすれすれを通ると、覚醒ゲージがたまる満タンで「覚醒」。しばらく自機の弾が増える。ボスの体力が減ると、攻撃が変わる右上のPHASEが今の形態。変わったら、まず様子を見よう。鏡の向こうの自分が、こちらを撃つ灯の輪の中にいよう'+'コンテニューやり直しあと0123456789'+'一番星宵の明星'+'赤黄青緑アオーン板が、裏返る塗りたて遠ざかるほど、小さくドン如雨露'+'夜を読み込んでいる……'+'BOSSスキル残り見得！弦金管太鼓木琴月木砂冠苔冠氷冠雷冠・「」'+SKN.join('')+'固有スキル'+K1N.flat().join('')+'これまで倒したボスの名を呼び、その影を従えて、そのボスの技を三つ続けて使う。呼ばれた名と技の名が、影の上に出る。技が始まるまで少し間があるので、名を見て構える。'+'三つ目の固有攻撃空位の戴冠王冠が自機の頭上を追い、止まって落ちる。落ちた場所には空の玉座が残り、こちらを撃ち続ける。王冠が止まって光ったら、すぐ横へ抜ける。玉座が増える後半ほど、狙い弾が重なる。'+'もう一つの固有攻撃受け継いだ名これまで倒したボスたちの名が、文字の壁になって流れてくる。最後に名は崩れ、雨のように降る。名の壁は、文字の長さぶんの幅がある。短い名の後ろに入り、崩れ始めたら真上と真下を空ける。'+'体力回復'+'引斥沈む浮く重い軽い目が、開く動くな遅速……'+SP2N.slice(1).flat().join('')+'この姿だけの技'+F2N.flat().join('')+'版左右上下も裏返る刷閉園遠吠え再不可固有攻撃'+LSP.map(q=>q.n).join('')+'ステージ夜第二三四五一形態特殊攻撃弐終'+INTER.flat().join('')+'五つの夜は、朝の光にほどけた。CLEAR─'+BS.flat().map(b=>b.name+b.sub+b.p.join('')).join('')+'第二三形態あーるくん。難易度宵修羅刹覚醒ゲージ残機撃破ボム第一二形態最終高脅威反応接近次の禍が目をます夜明ける画面どこでもなぞった分だけ動きす当たるは体中心白い点弾自で出矢印キー移低速時停止十悪夢朝光にほどけ王冠ひとつ持ち主り君もあと0123456789BOSSWARNINGPHASESCOREGRAZESTAGEPRACTICEDESTROYEDNOMISS+/:'+'修羅の専用技羅刹・追い打ち異 常 発 生夜明けが、割れる残機とボムが回復した……何かが、おかしい。目が、開く?踏み込み斬り兜割り鬼火虹の奔流鎧が、砕ける第三の目が、開ききる朝が、昇る'+HIDEND.flat().join('')+[15,16,17].map(i=>BS[i][9].name+BS[i][9].en+BS[i][9].sub+BS[i][9].p.join('')+K1N[i][9]+F2N[i][9]+LSP[i].n+STGX[i].title).join('')+XTA.join('')+XTB.join('')+'百五十の禍は、ひと続きの夜だった。終わらない夜が、いま終わる。夜明けのあとに、虹が架かる。'+'全十五夜制覇百五十の禍★この夜に星の印終わらない夜残機体目'+'点採点中ごほん……静粛にねむい……コケッコケコッコー!の衣装に早替え上へ下へ前へ後ろへ見られている ── 自機の弾が弱まる十五の月がそろった朝日が満ちた止Zz、書き直し十五の夜は、最後の一音まで奏でられた。白紙の楽譜に、もう夜は書かれない。この朝は、君が書いた。「」'+STG.map(q=>q.name+q.title).join('')+LSP15X.filter(Boolean).map(q=>q.n).join('')+KAN15.join('');
+/* ---------- シェア:結果を一枚の画像にして添える(結果・図鑑・楽屋・記録・題名・エンドロールのあと) ---------- */
+const SH_W=1200,SH_H=675,SH_FM="'Shippori Mincho B1','Hiragino Mincho ProN','Yu Mincho',serif",SH_FD="'DotGothic16','Hiragino Kaku Gothic ProN','Yu Gothic',sans-serif";
+let shTxt='',shRes=null,shBlob=null,shURL=null,shSeq=0,shText='';
+const shLoad=src=>new Promise(r=>{const im=new Image();im.onload=()=>r(im);im.onerror=()=>r(null);im.src=src});
+const shWait=(p,ms)=>Promise.race([p,new Promise(r=>setTimeout(r,ms))]);
+const shNap=ms=>new Promise(r=>setTimeout(r,ms));
+// 隠しボスと余白の夜は、名前も姿も伏せる
+const shHid=s=>s>14,shNm=()=>shHid(stage)?'？？？':B[idx].name;
+async function shBgOf(n){if(n==null||n<0)return null;const im=bgImg[n];if(im&&im.naturalWidth)return im;return (await shWait(shLoad('art/bg'+(n+1)+'.webp'),4000))||null}
+// ボスの絵。第三形態は出さない。伏せるときは影だけ
+async function shBoss(s,i,f,sil,d){f=Math.max(1,Math.min(2,f||1));const k='s'+(s+1)+'b'+String(i+1).padStart(2,'0')+(f>1?'f'+f:'');
+ if(s>0){try{loadArt(s)}catch(e){}for(let n=0;n<45&&!artImg[k];n++)await shNap(100)}
+ const cv=document.createElement('canvas');cv.width=cv.height=640;
+ if(!sil){try{bossArt(cv,s,i,f,false);if(d&&s<15)tintCanvas(cv,d,s)}catch(e){}return cv}
+ const im=artImg[k],x=cv.getContext('2d');if(im){fit(x,im,640,640);x.globalCompositeOperation='source-in';x.fillStyle='#0b0714';x.fillRect(0,0,640,640);x.globalCompositeOperation='source-over'}return cv}
+// いま着ている衣装の あーるくん。
+async function shHero(){const cv=document.createElement('canvas');cv.width=792;cv.height=576;const x=cv.getContext('2d'),c=cosNow(),key=COS[c].boss!==undefined?COS[c].boss:COS[c].art;let im=null;
+ if(key!==undefined&&key!==null&&key!==''){for(let n=0;n<35&&!(im=cosArt(key));n++)await shNap(100)}
+ if(im){const W0=im.naturalWidth,H0=im.naturalHeight;x.imageSmoothingEnabled=true;x.save();if(FLIP[0]){x.translate(792,0);x.scale(-1,1)}x.drawImage(im,W0*.04,H0*.176,W0*.92,H0*.67,0,0,792,576);x.restore()}
+ else{try{renderRoom();rmPreview()}catch(e){}x.imageSmoothingEnabled=false;x.drawImage($('rmPrev'),0,0,792,576)}
+ return cv}
+function shWrap(x,s,w,max){const out=[];let cur='';for(const ch of String(s)){if(ch==='\n'){out.push(cur);cur='';continue}if(cur&&x.measureText(cur+ch).width>w){if('、。」』）!?！？ー…'.includes(ch)){cur+=ch;continue}out.push(cur);cur=ch}else cur+=ch}if(cur)out.push(cur);return max&&out.length>max?out.slice(0,max):out}
+// 一枚の画像を組む。o:{acc,bgN,art,artW,side,tag,title,sub,stats,cols}
+async function shCard(o){const W0=SH_W,H0=SH_H,cv=document.createElement('canvas');cv.width=W0;cv.height=H0;const x=cv.getContext('2d'),acc=o.acc||'#b98cf0',L=o.side==='L',st=o.stats||[];
+ const all=[o.tag,o.title,o.sub||'',...st.flat(),'紫冠のノクターン#NOCTURNE OF THE VIOLET CROWN rkun-wolf.github.io/nocturne'].join('');
+ try{if(document.fonts&&document.fonts.load)await shWait(Promise.all([document.fonts.load('800 40px "Shippori Mincho B1"',all),document.fonts.load('24px "DotGothic16"',all)]).catch(()=>{}),2500)}catch(e){}
+ x.fillStyle='#07060d';x.fillRect(0,0,W0,H0);
+ const bg=await shBgOf(o.bgN);
+ if(bg){const sc=Math.max(W0/bg.naturalWidth,H0/bg.naturalHeight),w=bg.naturalWidth*sc,h=bg.naturalHeight*sc;x.globalAlpha=.62;x.drawImage(bg,(W0-w)/2,(H0-h)/2,w,h);x.globalAlpha=1}
+ const acx=L?340:872,acy=H0*.5;
+ {const rg=x.createRadialGradient(acx,acy,20,acx,acy,440);rg.addColorStop(0,hexA(acc,.5));rg.addColorStop(.5,hexA(acc,.16));rg.addColorStop(1,hexA(acc,0));x.fillStyle=rg;x.fillRect(0,0,W0,H0)}
+ {const lg=x.createLinearGradient(L?W0:0,0,L?0:W0,0);lg.addColorStop(0,'rgba(7,6,13,.95)');lg.addColorStop(.46,'rgba(7,6,13,.8)');lg.addColorStop(.78,'rgba(7,6,13,.12)');lg.addColorStop(1,'rgba(7,6,13,0)');x.fillStyle=lg;x.fillRect(0,0,W0,H0)}
+ {const vg=x.createLinearGradient(0,0,0,H0);vg.addColorStop(0,'rgba(7,6,13,.55)');vg.addColorStop(.22,'rgba(7,6,13,0)');vg.addColorStop(.74,'rgba(7,6,13,0)');vg.addColorStop(1,'rgba(7,6,13,.78)');x.fillStyle=vg;x.fillRect(0,0,W0,H0)}
+ if(o.art){const a=o.art,aw=o.artW||560,ah=aw*a.height/a.width;x.save();x.imageSmoothingEnabled=true;x.shadowColor=hexA(acc,.75);x.shadowBlur=46;x.drawImage(a,acx-aw/2,acy-ah/2+6,aw,ah);x.restore()}
+ // 枠と角の飾り
+ x.strokeStyle='rgba(217,178,106,.8)';x.lineWidth=2;x.strokeRect(22,22,W0-44,H0-44);x.strokeStyle='rgba(217,178,106,.28)';x.lineWidth=1;x.strokeRect(31,31,W0-62,H0-62);
+ x.fillStyle='#d9b26a';for(const [px,py] of [[22,22],[W0-22,22],[22,H0-22],[W0-22,H0-22]]){x.save();x.translate(px,py);x.rotate(Math.PI/4);x.fillRect(-7,-7,14,14);x.restore()}
+ const tx=L?650:78,tw=L?480:560,sp=v=>{try{x.letterSpacing=v}catch(e){}};
+ x.textBaseline='alphabetic';x.textAlign='left';x.shadowColor='rgba(0,0,0,.85)';x.shadowBlur=10;x.shadowOffsetY=2;
+ sp('5px');x.font='800 28px '+SH_FM;x.fillStyle='#d9b26a';x.fillText('紫冠のノクターン',tx,88);
+ sp('3px');x.font='12px '+SH_FD;x.fillStyle='#9a8fae';x.fillText('NOCTURNE OF THE VIOLET CROWN',tx,110);
+ x.fillStyle=hexA(acc,.85);x.fillRect(tx,132,64,3);
+ sp('6px');x.font='20px '+SH_FD;x.fillStyle=acc;x.fillText(o.tag||'',tx,176);
+ sp('2px');let size=62,lines=[];const seg=Math.min(2,String(o.title||'').split('\n').length);for(;size>=28;size-=2){x.font='800 '+size+'px '+SH_FM;lines=shWrap(x,o.title||'',tw);if(lines.length<=seg)break}
+ let ty=188;x.fillStyle='#f7efff';for(const l of lines.slice(0,3)){ty+=size*1.26;x.fillText(l,tx,ty)}
+ if(o.sub){sp('1px');x.font='22px '+SH_FD;x.fillStyle='#cfc3dd';ty+=18;for(const l of shWrap(x,o.sub,tw,3)){ty+=34;x.fillText(l,tx,ty)}}
+ if(st.length){const cols=o.cols||3,rows=Math.ceil(st.length/cols),cw=tw/cols,y0=H0-118-rows*76+30;sp('1px');
+  st.forEach((q,n)=>{const cx=tx+(n%cols)*cw,cy=Math.max(y0,ty+44)+Math.floor(n/cols)*76;x.shadowBlur=0;x.shadowOffsetY=0;x.fillStyle=hexA(acc,.7);x.fillRect(cx,cy-16,3,54);x.shadowBlur=8;x.shadowOffsetY=2;
+   x.font='15px '+SH_FD;x.fillStyle=hexA(acc,.95);x.fillText(String(q[0]),cx+13,cy);let fs=30;const v=String(q[1]);for(;fs>16;fs-=2){x.font=fs+'px '+SH_FD;if(x.measureText(v).width<=cw-22)break}x.fillStyle='#ffffff';x.fillText(v,cx+13,cy+35)})}
+ sp('3px');x.font='22px '+SH_FD;x.fillStyle='#d9b26a';x.fillText('#紫冠のノクターン',tx,H0-54);
+ sp('1px');x.font='15px '+SH_FD;x.fillStyle='#b3a8c6';x.textAlign='right';x.fillText('rkun-wolf.github.io/nocturne',W0-58,H0-54);
+ return cv}
+// ---- 場面ごとの一枚 ----
+async function shResultCard(){const r=shRes||{},d=DIFF[difficulty].name,hid=shHid(stage),sn=hid?null:STG[stage],dc=['#ffcf7a','#7df0a8','#7fb8ff'][difficulty],sc=String(score).padStart(8,'0');
+ if(endless&&r.win)return shCard({acc:'#ffb6e6',bgN:14,art:await shHero(),artW:640,side:'L',tag:'終わらない夜 踏破',title:'百五十の禍を、\nひと息に越えた。',stats:[['難易度',d],['評価',r.rank],['やり直し',endRetry+' 回'],['SCORE',sc]],cols:2});
+ if(endless)return shCard({acc:hid?'#c9a0ff':B[idx].color,bgN:hid?null:stage,art:await shBoss(stage,idx,phase,hid,difficulty),tag:'終わらない夜',title:'150体中\n'+r.c+'体目まで',sub:hid?'夜の果てで、力尽きた。':sn.name+'「'+B[idx].name+'」で力尽きた。',stats:[['難易度',d],['SCORE',sc],['かすり',graze]]});
+ if(practice)return shCard({acc:hid?'#c9a0ff':B[idx].color,bgN:hid?null:stage,art:await shBoss(stage,idx,r.win?1:phase,hid,difficulty),tag:'PRACTICE',title:'「'+shNm()+'」\n'+(r.win?'を撃破':'に敗北'),sub:hid?'':sn.name+'「'+sn.title+'」 第'+(idx+1)+'戦',stats:[['難易度',d],['被弾',misses],['かすり',graze]]});
+ if(r.win&&stage===14)return shCard({acc:dc,bgN:14,art:await shHero(),artW:640,side:'L',tag:'全十五夜 制覇',title:'【'+d+'】制覇',sub:'十五の夜と百五十の禍を越えた。'+(hidEnd>=0?'隠しボスも撃破。':''),stats:[['評価',r.rank],['SCORE',sc],['被弾',misses],['かすり',graze]],cols:2});
+ if(r.win)return shCard({acc:hid?'#c9a0ff':B[9].color,bgN:hid?null:stage,art:await shBoss(stage,9,1,hid,difficulty),tag:hid?'CLEAR':'STAGE '+(stage+1)+' CLEAR',title:hid?'夜の果てを、\n越えた。':sn.name+'\n「'+sn.title+'」を越えた',sub:hid?'':'十体の禍を、すべて撃破。',stats:[['難易度',d],['評価',r.rank],['SCORE',sc],['被弾',misses],['かすり',graze]].concat(!continued&&!hid?[['星の印','★']]:[])});
+ return shCard({acc:hid?'#c9a0ff':B[idx].color,bgN:hid?null:stage,art:await shBoss(stage,idx,phase,hid,difficulty),tag:'夜は、まだ明けない。',title:hid?'夜の果てで、\n力尽きた。':'「'+B[idx].name+'」\nに敗れた',sub:hid?'':sn.name+'「'+sn.title+'」 第'+(idx+1)+'戦',stats:[['難易度',d],['評価',r.rank],['SCORE',sc],['かすり',graze]]})}
+function shMemInfo(){const {s,i}=mm,key='s'+(s+1)+'b'+String(i+1).padStart(2,'0'),m=mem[key]||{},done=s>14?!!(m.k>0):i<prog[s];return {s,i,m,done,hid:shHid(s),b:BS[s][i],k:memMark(s,i)}}
+async function shMemCard(){const q=shMemInfo(),b=q.b,st=[];if(q.m.k){st.push(['撃破',q.m.k+' 回']);st.push(['最速',(q.m.t/60).toFixed(1)+' 秒'])}st.push(['無傷',q.k.nm?'○':'―']);
+ if(!q.hid)st.push(['難易度','宵'+(q.k.d[0]?'○':'―')+' 修羅'+(q.k.d[1]?'○':'―')+' 羅刹'+(q.k.d[2]?'○':'―')]);
+ return shCard({acc:q.hid?'#c9a0ff':b.color,bgN:q.hid?null:q.s,art:await shBoss(q.s,q.i,mm.f,q.hid,0),tag:q.hid?'BOSSの記憶':'BOSSの記憶  No.'+String(q.s*10+q.i+1).padStart(2,'0'),title:q.hid?'？？？':b.name,sub:q.hid?'この名は、まだ明かせない。':STG[q.s].name+'「'+STG[q.s].title+'」  '+(b.info&&b.info.sub||''),stats:st,cols:q.hid?3:2})}
+async function shRateCard(){const r=memRate();return shCard({acc:'#d9b26a',bgN:0,art:await shHero(),artW:640,side:'L',tag:'BOSSの記憶',title:'達成率 '+r.pct+'%',sub:'倒したボスの記憶が、ここに残る。',stats:[['撃破',r.a+' 体'],['無傷',r.nm+' 体'],['修羅',r.d1+' 体'],['羅刹',r.d2+' 体']],cols:2})}
+async function shLookCard(){const c=cosNow(),sb=skBoss(),sg=($('shogo').textContent||'').replace('◆','').trim();return shCard({acc:COS[c].c||'#c9a0ff',bgN:0,art:await shHero(),artW:700,side:'L',tag:'楽屋  今夜の衣装',title:'「'+COS[c].n+'」',sub:sb<0?'':'BOSSスキル「'+SKN[sb]+'」',stats:[['持っている衣装',COS.filter(q=>{try{return q.ok()}catch(e){return false}}).length+' 着']].concat(sg?[['称号',sg]]:[]),cols:2})}
+function shLogStats(){const r=memRate(),dn=['宵','修羅','羅刹'].filter((_,d)=>allClr(d)),st=[['倒した数',killSum()+' 体'],['記憶の達成率',r.pct+'%'],['実績',ach.length+' / '+ACH.length],['星の印',starSum()],['評価SS',stat.ss+' 回'],['かすり',stat.gz],['覚醒',stat.aw+' 回'],['制覇',dn.length?dn.join('・'):'―']];if(RW.rasetsu())st.push(['終わらない夜',endBest()+' / 150']);return st}
+async function shLogCard(){return shCard({acc:'#c9a0ff',bgN:0,art:await shHero(),artW:600,side:'L',tag:'これまでの足あと',title:'夜を越えた記録',stats:shLogStats(),cols:3})}
+async function shEndCard(){return shCard({acc:'#c9a0ff',bgN:0,art:await shHero(),artW:640,side:'L',tag:'終演',title:'物語を、\n最後まで見届けた。',sub:'すべての夜を越えて。',stats:[['倒した数',killSum()+' 体'],['実績',ach.length+' / '+ACH.length]],cols:2})}
+async function shHomeCard(){const r=await fetch('ogp.jpg?v=2');if(!r.ok)throw 0;return r.blob()}
+// ---- シェアの小窓 ----
+async function openShare(text,make){const seq=++shSeq;try{sfx('ui')}catch(e){}shBlob=null;if(shURL){try{URL.revokeObjectURL(shURL)}catch(e){}shURL=null}shText=text;
+ const im=$('shImg');im.removeAttribute('src');im.classList.add('wait');$('shNote').textContent='画像をつくっています……';$('shGo').disabled=true;$('shGo').classList.remove('hidden');$('shSave').classList.add('off');$('shSave').removeAttribute('href');$('shX').href=tweetURL(text);show('shareBox',true);
+ let blob=null;try{const r=await make();blob=r instanceof Blob?r:await new Promise(res=>r.toBlob(res,'image/jpeg',.92))}catch(e){}
+ if(seq!==shSeq)return;
+ if(!blob){im.classList.remove('wait');$('shGo').classList.add('hidden');$('shNote').textContent='画像をつくれませんでした。「文だけXに投稿」は使えます。';return}
+ shBlob=blob;shURL=URL.createObjectURL(blob);im.src=shURL;im.classList.remove('wait');$('shSave').href=shURL;$('shSave').classList.remove('off');
+ let can=false;try{const f=new File([blob],'nocturne.jpg',{type:blob.type||'image/jpeg'});can=!!(navigator.canShare&&navigator.canShare({files:[f]}))}catch(e){}
+ $('shGo').disabled=!can;$('shGo').classList.toggle('hidden',!can);
+ $('shNote').textContent=can?'「画像つきでシェア」を押してXを選ぶと、画像と文が入った投稿画面がひらきます。':'画像を保存して(画像の長押しでも保存できます)、「文だけXに投稿」でひらいた投稿に貼ってください。'}
+function shareGo(){if(!shBlob)return;try{const f=new File([shBlob],'nocturne.jpg',{type:shBlob.type||'image/jpeg'});navigator.share({files:[f],text:shText+'\n'+GAME_URL}).catch(e=>{if(e&&e.name!=='AbortError')$('shNote').textContent='共有メニューをひらけませんでした。画像を保存して、投稿に貼ってください。'})}catch(e){$('shNote').textContent='共有メニューをひらけませんでした。画像を保存して、投稿に貼ってください。'}}
+// エンドロールのあと、題名に戻ってから一度だけ声をかける(ほかの知らせが出ているあいだは待つ)
+function shEnding(n){n=n||0;if(state!=='title'||n>8)return;if(!$('unlock').classList.contains('hidden')||!$('shareBox').classList.contains('hidden')){setTimeout(()=>shEnding(n+1),1500);return}openShare('紫冠のノクターン\n物語を、最後まで見届けた。\n#紫冠のノクターン',shEndCard)}
+$('share').addEventListener('click',e=>{e.preventDefault();openShare(shTxt,shResultCard)});
+$('shGo').addEventListener('click',shareGo);
+$('shClose').addEventListener('click',()=>{try{sfx('ui')}catch(e){}shSeq++;show('shareBox',false)});
+$('shHome').addEventListener('click',()=>{startAudio();openShare('紫冠のノクターン\n高難度・横スクロール弾幕ボスラッシュ。全十五夜、150体のボスに挑め。\n#紫冠のノクターン',shHomeCard)});
+$('shRate').addEventListener('click',()=>openShare('紫冠のノクターン\nBOSSの記憶 達成率 '+memRate().pct+'%\n#紫冠のノクターン',shRateCard));
+$('mmShare').addEventListener('click',()=>{const q=shMemInfo();if(!q.done)return;openShare('紫冠のノクターン\nBOSSの記憶 '+(q.hid?'「？？？」':'No.'+String(q.s*10+q.i+1).padStart(2,'0')+'「'+q.b.name+'」')+(q.m.k?'\n撃破 '+q.m.k+' 回 / 最速 '+(q.m.t/60).toFixed(1)+' 秒':'')+'\n#紫冠のノクターン',shMemCard)});
+$('shLook').addEventListener('click',()=>openShare('紫冠のノクターン\n今夜の衣装は「'+COS[cosNow()].n+'」\n#紫冠のノクターン',shLookCard));
+$('shLog').addEventListener('click',()=>{const r=memRate();openShare('紫冠のノクターン\nこれまでの足あと\n倒した数 '+killSum()+' 体 / 記憶の達成率 '+r.pct+'% / 実績 '+ach.length+' / '+ACH.length+'\n#紫冠のノクターン',shLogCard)});
 const fontsReady=(document.fonts&&document.fonts.load)?Promise.all([document.fonts.load('16px "DotGothic16"',allText),document.fonts.load('800 16px "Shippori Mincho B1"',allText)]).catch(()=>{}):Promise.resolve();
 const imgReady=new Promise(r=>{atlas.onload=r;atlas.onerror=r});atlas.src='art/s1atlas.webp';
 Promise.all([imgReady,Promise.race([fontsReady,new Promise(r=>setTimeout(r,2500))])]).then(boot);
