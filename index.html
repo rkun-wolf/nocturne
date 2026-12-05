@@ -2047,10 +2047,17 @@ function startAnomaly(){const h=endless?2:difficulty-1;anom={h,c:STGX[15+h].colo
   function anomMusic(u){if(!audio||u<150||u>560)return;const h=anom.h,t=audio.currentTime,o={out:musicG},k=u-150,R=[38,37,48][h];
    const taiko=(v,f=92)=>{osc('sine',f,t,.42,v,{to:f*.45,out:musicG});noise(t,.07,v*.5,'lowpass',500,o)},bell=(m,v)=>{osc('sine',mf(m),t,3,v,o);osc('sine',mf(m)*2.76,t,2,v*.4,o);osc('sine',mf(m)*5.4,t,1.2,v*.2,o)};
    if(k===0){osc('sine',mf(R-12),t,7.4,.1,{out:musicG,att:1.2});osc('sawtooth',mf(R),t,7.4,.03,{out:musicG,att:1.6});osc('sawtooth',mf(R)*1.006,t,7.4,.026,{out:musicG,att:2})}
-   if(h===0){ // 修羅:戦の太鼓と低い金管。拍がだんだん詰まり、六つの太刀筋が鳴る
-    const bf=k<240?30:15;if(k%bf===0){const n=(k/bf|0)%8;if([1,0,1,1,1,0,1,1][n])taiko(.17+(k>=240?.05:0));if(n===0||n===4)for(const m of [R,R+7,R+12])osc('sawtooth',mf(m),t,.75,.05,{out:musicG,att:.03});if(n===6&&k>110)osc('sawtooth',mf(R+13),t,.5,.04,{out:musicG,att:.03})}
+   if(h===0){ // 修羅:大太鼓・締太鼓・ふち打ちの三つで押す戦の太鼓と、低い金管。刻みがだんだん細かくなり、最後は連打
+    const odaiko=v=>{osc('sine',112,t,.55,v,{to:46,out:musicG});osc('sine',224,t,.2,v*.55,{to:92,out:musicG});noise(t,.1,v*.5,'lowpass',700,o)},shime=v=>{noise(t,.06,v*.7,'bandpass',1800,{q:2,out:musicG});osc('sine',330,t,.09,v*.6,{to:200,out:musicG})},ka=v=>{noise(t,.03,v,'highpass',4200,o);osc('triangle',900,t,.03,v*.5,o)};
+    if(k===0||k===9)odaiko(.26);
+    if(k>=20&&k<325&&k%15===0){const n=((k-20)/15|0)%8,ph=k<120?0:k<230?1:2,D=[[1,0,0,1,1,0,1,0],[1,0,1,1,1,1,1,0],[1,1,1,1,1,1,1,1]][ph],S=[[0,0,1,0,0,1,0,1],[0,1,1,0,1,0,1,1],[1,1,1,1,1,1,1,1]][ph];
+     if(D[n])odaiko(n%4===0?.24+ph*.02:.17+ph*.02);if(S[n])shime(.1+ph*.02);if(ph>0&&n%2===1)ka(.05);
+     if(n===0||n===4)for(const m of [R,R+7,R+12])osc('sawtooth',mf(m),t,.75,.045,{out:musicG,att:.03});if(n===6&&k>110)osc('sawtooth',mf(R+13),t,.5,.04,{out:musicG,att:.03})}
+    if(k>=230&&k<325&&k%15===8)shime(.09);
+    if(k>=325&&k<355&&k%4===0){const v=.1+.14*(k-325)/30;odaiko(v);shime(v*.6)}
     for(let i=0;i<6;i++)if(k===100+i*22){noise(t,.16,.1,'highpass',3200,o);osc('sawtooth',mf(R+36+i*2),t,.14,.05,{to:mf(R+19),out:musicG})}
-    if(k===355){taiko(.26,70);noise(t,2.4,.07,'bandpass',900,{q:6,out:musicG});for(const m of [R-12,R,R+7,R+12,R+13])osc('sawtooth',mf(m),t,2.2,.045,{out:musicG,att:.02})}}
+    if(k===355){odaiko(.3);taiko(.26,70);noise(t,2.4,.07,'bandpass',900,{q:6,out:musicG});for(const m of [R-12,R,R+7,R+12,R+13])osc('sawtooth',mf(m),t,2.2,.045,{out:musicG,att:.02})}
+    if(k===372||k===381)odaiko(.24)}
    else if(h===1){ // 羅刹:弔いの鐘と心臓の音。半音でにごる低い声、鬼火の音、ひらく目
     if(k%80===0&&k<350)bell(R+12,.09);const hb=k<240?40:26;if(k%hb===0||k%hb===8)osc('sine',58,t,.3,.15,{to:38,out:musicG});
     if(k===60)for(const m of [R,R+1,R+7])osc('triangle',mf(m),t,5.6,.045,{out:musicG,att:2.2});
