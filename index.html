@@ -135,7 +135,7 @@ h1 span{display:block;background:linear-gradient(180deg,#f0dcff 20%,#b98cf0 60%,
 .card .mk i{font-style:normal;padding:0 calc(var(--u)*.5);background:rgba(10,8,18,.75);color:#4a4058;border:1px solid #2c2338}
 .card .mk i.on.d0{color:#e9c8ff;border-color:#b98cf0}.card .mk i.on.d1{color:#7df0a8;border-color:#3fbf78}.card .mk i.on.d2{color:#7fb8ff;border-color:#4a86e0}.card .mk i.on.nm{color:#ffe7a8;border-color:var(--gold)}
 .mrow{display:flex;gap:calc(var(--u)*1.6)}.mrow .btn{flex:1;min-width:0;padding:calc(var(--u)*1.9) calc(var(--u)*2.2);font-size:calc(var(--u)*2.9);letter-spacing:.1em}
-#endBtn{border-bottom:calc(var(--u)*.4) solid #ffb6e6;color:#ffe6f4;text-shadow:0 0 calc(var(--u)*1.2) rgba(255,160,220,.7)}.mrow #start{font-size:calc(var(--u)*3.3)}.mrow #endBtn{flex:1.25;font-size:calc(var(--u)*2.5);white-space:nowrap;padding-left:calc(var(--u)*1.2);padding-right:calc(var(--u)*1.2);justify-content:center;letter-spacing:.04em}
+#endBtn{border-bottom:calc(var(--u)*.4) solid #ffb6e6;color:#ffe6f4;text-shadow:0 0 calc(var(--u)*1.2) rgba(255,160,220,.7)}.mrow #start{font-size:calc(var(--u)*3.3)}.mrow #endBtn{flex:1;font-size:calc(var(--u)*2.6);white-space:nowrap;padding:calc(var(--u)*1) calc(var(--u)*2.2);letter-spacing:.1em}#endBtn small{font-size:calc(var(--u)*1.5);letter-spacing:.06em;color:#f0cfe2}#endBtn.lock{opacity:.6;border-bottom-color:#5a4a6e;color:#b9aecb;text-shadow:none}#endBtn.lock small{color:#8f819e}
 #roomBtn{border-bottom:calc(var(--u)*.4) solid var(--gold)}#roomBtn small{color:#e6c88a;font-size:calc(var(--u)*1.5);letter-spacing:.06em}
 #roomNew{position:absolute;right:calc(var(--u)*.8);top:calc(var(--u)*.6);font-style:normal;font-size:calc(var(--u)*1.6);color:#1a1026;background:#ffd27a;padding:0 calc(var(--u)*.8);letter-spacing:.1em;display:none;animation:plBlink 1.6s ease-in-out infinite}
 #roomNew.on{display:block}
@@ -407,7 +407,8 @@ h1 span{display:block;background:linear-gradient(180deg,#f0dcff 20%,#b98cf0 60%,
       <div class="en">NOCTURNE OF THE VIOLET CROWN<span id="shogo"></span></div>
     </div>
     <div class="m-mid">
-      <div class="mrow"><button id="start" class="btn primary" style="flex:1.7">出撃する<small>START</small></button><button id="endBtn" class="btn hidden">終わらない夜</button></div>
+      <div class="mrow"><button id="start" class="btn primary">出撃する<small>START</small></button></div>
+      <div class="mrow"><button id="endBtn" class="btn lock">終わらない夜<small id="endSm">羅刹を制覇すると開く</small></button></div>
       <div class="mrow"><button id="practice" class="btn">BOSSの記憶</button><button id="roomBtn" class="btn">楽屋<small>衣装・特典・実績</small><i id="roomNew"></i></button></div>
       <div class="diff"><span>難易度</span><button data-d="0"><em><b>宵</b><i>やさしい</i></em><u>残機5・回復あり</u></button><button data-d="1"><em><b>修羅</b><i>むずかしい</i></em><u>残機3・撃破で回復</u></button><button data-d="2"><em><b>羅刹</b><i>とてもむずかしい</i></em><u>残機3・二体ごとに回復</u></button></div>
       <div id="diffNote"></div>
@@ -2066,7 +2067,29 @@ const YKPRO=[
  ['「……来てしまったね、あーるくん。」','「最後の一曲だ。もう一度だけ、王を演じさせておくれ」','「 ── 最後まで、聴いていて」'],
  ['余白の夜','冠を置いた王に、会いに行く。']];
 const ykCG={};const ykCGL=k=>{let o=ykCG[k];if(!o){o=ykCG[k]=new Image();o.onerror=()=>{o.bad=1};o.src='art/'+k+'.webp'}return o};const ykOK=o=>o&&o.naturalWidth&&!o.bad;
-const opPages=()=>op&&op.yk?YKPRO:PROLOGUE;
+const HDPRO=[
+   [['朝は来た。','けれど幕は、もう一度上がる。'],['同じ十五の夜。同じ百五十の禍。','ただ、役者たちの色が違う。','今度は、誰も手を抜かない。'],['舞台袖に、般若の面がひとつ。','六本の腕を組んだまま、','強い者が来るのを待っている。'],['修羅の夜が、はじまる。']],
+   [['いちばん深い夜の幕が、上がる。','客席の灯は、すべて消えた。'],['禍はさらに色を変え、','舞台を照らすのは、青い鬼火だけ。','ここから先に、手加減はない。'],['棚の奥で、鬼の面が目を閉じている。','額の三つ目だけが、うすく開いて、','こちらを見ていた。'],['羅刹の夜が、はじまる。']]];
+  const opPages=()=>op&&op.hd?HDPRO[op.hd-1]:op&&op.yk?YKPRO:PROLOGUE;
+  // 修羅・羅刹で初めて出撃するときの、短い物語。舞台袖で待つ者(隠しボス)の影だけを見せる
+  function startHdStory(d){for(const id of ['menu','stages','help','room'])show(id,false);loadArt(14+d);state='opening';scene=0;op={p:0,t:0,hd:d,m:1};show('prologue',true);syncPads();musicMode='';setMusic('silent');opPage()}
+  function endHdStory(){const d=op.hd;op=null;store.set('hdp'+d,1);show('prologue',false);title();flash=26;flashCol=STGX[14+d].color;if(audio)sfx('reveal');openStages()}
+  function drawHdPro(p,u,t,a){const d=op.hd,c=STGX[14+d].color,cx=W/2,dk=artDark['s'+(15+d)+'b10'];rect(-30,-30,W+60,H+60,hexA('#05030a',.9));
+   for(let i=0;i<40;i++){const sx=(i*197.3)%W,sy=(i*71.9)%(H*.55)+10,tw=.14+.14*Math.sin(t*.04+i*2.1);g.fillStyle=hexA(i%5?'#d9c8f0':'#ffffff',tw);g.fillRect(sx,sy,1.5,1.5)}
+   const glow=(x,y,r,al)=>{const rg=g.createRadialGradient(x,y,r*.08,x,y,r);rg.addColorStop(0,hexA(c,al));rg.addColorStop(1,hexA(c,0));g.fillStyle=rg;g.beginPath();g.arc(x,y,r,0,TAU);g.fill()};
+   // 火の粉(修羅は翡翠、羅刹は群青)
+   for(let i=0;i<16;i++){const q=(t*.6+i*53)%300,ex=cx+Math.sin(i*2.3)*W*.42+Math.sin(t*.02+i)*12,ey=430-q,ea=clamp(q/40,0,1)*clamp((300-q)/120,0,1)*a*(p?1:.4);g.fillStyle=hexA(i%3?c:'#ffffff',.5*ea);g.fillRect(ex,ey,i%4?2:3,i%4?2:3)}
+   if(p===0){ // 残った朝の光が、閉じていく幕のすき間で細くなる
+    const k=clamp(u/320,0,1),w=W*(.8-.66*k),y=235,rg=g.createRadialGradient(cx,y,10,cx,y,300);rg.addColorStop(0,hexA('#fff4e0',.85*a));rg.addColorStop(.35,hexA('#ffd9a0',.4*a));rg.addColorStop(1,hexA('#ffd9a0',0));g.fillStyle=rg;g.fillRect(cx-w/2,y-170,w,340);
+    for(const sg of [-1,1]){const ex=cx+sg*w/2,x0=sg<0?-30:ex,cw=sg<0?ex+30:W+30-ex;g.fillStyle='#07040d';g.fillRect(x0,y-175,cw,350);
+     for(let i=0;i*26<cw;i++){const fx0=ex+sg*i*26,al=(.16-.1*Math.abs(Math.sin(i*1.7)))*a*clamp(1-i*26/420,0,1);g.fillStyle=hexA(c,al);g.fillRect(sg<0?fx0-26:fx0,y-175,13,350)}
+     const cg=g.createLinearGradient(ex,0,ex+sg*90,0);cg.addColorStop(0,hexA('#fff0d8',.3*a));cg.addColorStop(1,hexA('#fff0d8',0));g.fillStyle=cg;g.fillRect(sg<0?ex-90:ex,y-175,90,350);g.fillStyle=hexA(c,.8*a);g.fillRect(ex-1,y-175,2,350)}}
+   else if(p===1){ // 色の変わった禍たちの影
+    [1,9,6].forEach((bi,j)=>{const x=cx+(j-1)*230,y=232+(j===1?-8:10),al=clamp((u-20-j*45)/70,0,1);glow(x,y,150+(j===1?40:0),.62*al*(.8+.2*Math.sin(t*.05+j)));sprite(BS[0][bi].sprite,x,y,j===1?230:180,{dark:1,alpha:al})})}
+   else{ // 舞台袖で待つ者の影
+    const last=p===3,al=clamp((u-(last?0:40))/110,0,1),hh=(last?380:320)*(1+.012*Math.sin(t*.04)),y=238-(last?0:al*10);glow(cx,y,last?340:280,(last?.9:.66)*al*(.82+.18*Math.sin(t*.06)));
+    if(dk){const ww=hh*dk.width/dk.height;g.save();g.globalAlpha=al*(last?.95:.8);g.imageSmoothingEnabled=true;g.drawImage(dk,cx-ww/2,y-hh/2,ww,hh);g.restore()}
+    if(last){const fl=clamp(1-u/40,0,1);if(fl>0)rect(-30,-30,W+60,H+60,hexA(c,.35*fl));g.fillStyle=hexA(c,.6*al);g.fillRect(cx-260*al,y+hh/2+6,520*al,2)}}}
 function startYkStory(){ykAnn=null;closeUnlock();for(const id of ['menu','stages','help','room','archive','memory','result'])show(id,false);practice=false;endless=false;setStage(18);loadArt(18);loadFx(18);[0,1,2,4].forEach(makuLoad);ykCGL('yk_seam');ykCGL('yk_arrive');state='opening';scene=0;op={p:0,t:0,yk:1,m:1};show('prologue',true);syncPads();musicMode='';setMusic('roll');opPage()}
 function endYkStory(){op=null;store.set('ykp',1);show('prologue',false);flash=30;flashCol='#e2c8ff';practice=false;endless=false;setStage(18);startBattle(9,true,false)}
 // 序章の絵:今ある絵(燭台・白い楽譜・第一形態の衣装・幕間の一枚絵・余白の夜の舞台)で組む
@@ -2114,14 +2137,14 @@ function drawYkPro(p,u,t,a,im){const cx=W/2,C=tcdC,dk=p<6;rect(-30,-30,W+60,H+60
   const e=1-Math.pow(1-clamp(u/140,0,1),3),hx=lerp(-60,W*.22,p===7?1:e),hy=300+Math.sin(t*.06)*6;drawRkun(hx,hy,150,{},t);
   if(p===7){const v=clamp(u/60,0,1);rect(0,0,W,H,hexA('#2a1648',.25*v))}veil()}}
 
-function opPage(){const PR=opPages();const el=$('plText');el.replaceChildren();el.classList.toggle('last',op.p===PR.length-1);PR[op.p].forEach((s,i)=>{const p=document.createElement('p');p.textContent=s;p.style.animationDelay=(.35+i*1.4)+'s';el.append(p)});op.t=0;if(audio)sfx(op.p===PR.length-1?'reveal':'ui');if(op.p===2&&audio&&!op.yk)sfx('start')}
+function opPage(){const PR=opPages();const el=$('plText');el.replaceChildren();el.classList.toggle('last',op.p===PR.length-1);PR[op.p].forEach((s,i)=>{const p=document.createElement('p');p.textContent=s;p.style.animationDelay=(.35+i*1.4)+'s';el.append(p)});op.t=0;if(audio)sfx(op.p===PR.length-1?'reveal':'ui');if(op.p===2&&audio&&!op.yk)sfx(op.hd?'low':'start');if(op.hd&&op.p===3&&audio)sfx('siren')}
 function startOpening(){setStage(0);omenI(1);omenI(15);state='opening';scene=0;op={p:0,t:0};for(const id of ['menu','help','room'])show(id,false);show('prologue',true);syncPads();opPage()}
 function opAdv(){if(!op)return;if(++op.p>=opPages().length){endOpening();return}flash=10;flashCol='#0b0815';opPage()}
 function opNext(){startAudio();if(op&&!op.m){op.m=1;musicMode='';setMusic('title')}if(!op||op.t<45)return;opAdv()}
-function endOpening(){if(!op)return;if(op.yk){endYkStory();return}op=null;store.set('op',1);show('prologue',false);title();flash=26;flashCol='#dbb6ff';if(audio)sfx('reveal')}
+function endOpening(){if(!op)return;if(op.hd){endHdStory();return}if(op.yk){endYkStory();return}op=null;store.set('op',1);show('prologue',false);title();flash=26;flashCol='#dbb6ff';if(audio)sfx('reveal')}
 function drawOpening(t){const p=op?op.p:3,u=op?op.t:0,a=clamp(u/50,0,1),cx=W/2;rect(-30,-30,W+60,H+60,'rgba(7,5,14,.5)');g.save();{const sk=g.createLinearGradient(0,0,0,345);sk.addColorStop(0,'#0a0714');sk.addColorStop(.78,'#0d0918');sk.addColorStop(1,'rgba(13,9,24,0)');g.fillStyle=sk;g.fillRect(-30,-30,W+60,375);for(let i=0;i<46;i++){const sx=(i*197.3+((t*.05)|0)*0)%W,sy=(i*71.9)%250+14,tw=.25+.25*Math.sin(t*.04+i*2.1);g.fillStyle=hexA(i%5?'#d9c8f0':'#ffffff',tw);g.fillRect(sx,sy,i%7?1.5:2.5,i%7?1.5:2.5)}}
  const im=(o,x,y,w,al,rot)=>{if(!o||al<=0)return;const h=w*o.naturalHeight/o.naturalWidth;g.save();g.globalAlpha=al;g.translate(x,y);if(rot)g.rotate(rot);g.imageSmoothingEnabled=true;g.drawImage(o,-w/2,-h/2,w,h);g.restore()},ecl=omenI(1),cres=omenI(15),king=BS[0][9];
- if(op&&op.yk){drawYkPro(p,u,t,a,im);g.restore();return}
+ if(op&&op.hd){drawHdPro(p,u,t,a);g.restore();return}if(op&&op.yk){drawYkPro(p,u,t,a,im);g.restore();return}
  if(p===0){ // 明けない夜:紫に欠けた月と、その前に立つ紫冠王の影
   const y=215,k=clamp(u/240,0,1),pu=1+.03*Math.sin(t*.05);const gl=g.createRadialGradient(cx,y,40,cx,y,330);gl.addColorStop(0,hexA('#b98cf0',.3*a));gl.addColorStop(1,hexA('#b98cf0',0));g.fillStyle=gl;g.beginPath();g.arc(cx,y,330,0,TAU);g.fill();
   im(ecl,cx,y,330*pu,a,t*.002);const ka=clamp((u-90)/110,0,1),ke=1-Math.pow(1-ka,3);sprite(king.sprite,cx,y+100-ke*70,250,{dark:1,alpha:ka});
@@ -2259,7 +2282,7 @@ function titleCrown(){const cv=$('tCrown'),dawn=RW.rasetsu(),x=cv.getContext('2d
  if(tcImg.naturalWidth){const k=Math.min(w/tcImg.naturalWidth,h/tcImg.naturalHeight),iw=tcImg.naturalWidth*k,ih=tcImg.naturalHeight*k;x.imageSmoothingEnabled=true;x.drawImage(tcImg,(w-iw)/2,(h-ih)/2,iw,ih)}else{x.fillStyle='#000';x.beginPath();x.moveTo(w*.08,h*.9);x.lineTo(w*.08,h*.28);x.lineTo(w*.29,h*.54);x.lineTo(w*.5,h*.08);x.lineTo(w*.71,h*.54);x.lineTo(w*.92,h*.28);x.lineTo(w*.92,h*.9);x.fill()}
  x.globalCompositeOperation='source-atop';const gr=x.createLinearGradient(0,0,0,h);(dawn?['#fff6d6','#ffd27a','#c8862a']:['#f0dcff','#b98cf0','#7a4fc0']).forEach((c,i)=>gr.addColorStop([.15,.6,1][i],c));x.fillStyle=gr;x.fillRect(0,0,w,h)}
 tcImg.onload=()=>{if($('tCrown'))titleCrown()};tcImg.src='art/fx_crown.webp';
-function titleDeco(){{const sb=$('start'),w=ykWait();sb.classList.toggle('yk',w);sb.innerHTML=w?'余白の夜へ<small>FINAL NIGHT</small>':'出撃する<small>START</small>'}show('bookBtn',bookHas());$('bookNew').classList.toggle('on',bookNewOn());paintBook();titleCrown();roomBadge();{const c=COS[opt.cos];if(c&&(c.art||c.boss!==undefined))cosArt(c.art||c.boss)}$('menu').classList.toggle('dawn',RW.rasetsu());$('shogo').textContent=RW.niji()?'◆ 終わらない夜を越えし者':RW.rasetsu()?'◆ 羅刹を越えし者':RW.shura()?'◆ 修羅を越えし者':'';$('endBtn').classList.toggle('hidden',!RW.rasetsu());if(RW.rasetsu()&&!dawnImg.src)dawnImg.src='art/bg15_dawn.webp'}
+function titleDeco(){{const sb=$('start'),w=ykWait();sb.classList.toggle('yk',w);sb.innerHTML=w?'余白の夜へ<small>FINAL NIGHT</small>':'出撃する<small>START</small>'}show('bookBtn',bookHas());$('bookNew').classList.toggle('on',bookNewOn());paintBook();titleCrown();roomBadge();{const c=COS[opt.cos];if(c&&(c.art||c.boss!==undefined))cosArt(c.art||c.boss)}$('menu').classList.toggle('dawn',RW.rasetsu());$('shogo').textContent=RW.niji()?'◆ 終わらない夜を越えし者':RW.rasetsu()?'◆ 羅刹を越えし者':RW.shura()?'◆ 修羅を越えし者':'';{const ok=RW.rasetsu(),eb=$('endBtn');eb.classList.remove('hidden');eb.classList.toggle('lock',!ok);$('endSm').textContent=ok?'150体と続けて戦う':'羅刹を制覇すると開く'}if(RW.rasetsu()&&!dawnImg.src)dawnImg.src='art/bg15_dawn.webp'}
 // 特典が開いたときの知らせ
 function playBand(tag,ttl,sub,c,art){const el=$('unlock');$('uTitle').style.color='';$('uTag').style.color='';el.style.setProperty('--c',c);$('uTag').textContent=tag;$('uTitle').textContent=ttl;$('uSub').textContent=sub;closeUnlock();show('unlock',true);unlockAt=Date.now();const band=el.firstElementChild;el.replaceChild(band.cloneNode(true),band);sfx('lock');{const art2=typeof art==='undefined'?null:art;bandArt(art2);if(art2)unlockT.push(setTimeout(()=>{sfx('star',7);setTimeout(()=>sfx('star',11),140)},1300))}
  unlockT.push(setTimeout(()=>{sfx('unlock');flash=22;flashCol=c;shake=12;for(let i=0;i<4;i++)rings.push({x:W/2,y:300,r:20+i*40,vr:15-i*2,life:46,max:46,c:i%2?'#ffffff':c,w:6-i});particle(W/2,300,c,90,12,70);buzz([30,40,90])},1050),setTimeout(closeUnlock,4300))}
@@ -3876,13 +3899,13 @@ function openStages(){startAudio();sfx('ui');state='archive';show('menu',false);
 
 /* ---------- 操作 ---------- */
 const on=(id,f)=>$(id).addEventListener('click',f);
-on('start',()=>{if(ykWait()){startAudio();sfx('start');startYkStory();return}if(prog.every(v=>!v)&&!clr.some(c=>c&&c.some(v=>v))){startAudio();sfx('start');setStage(0);startBattle(0)}else openStages()});on('unlock',()=>{if(Date.now()-unlockAt>1600)closeUnlock()});on('closeStages',()=>{sfx('back');title()});
+on('start',()=>{if(ykWait()){startAudio();sfx('start');startYkStory();return}if(difficulty>0&&hardOpen()&&!store.get('hdp'+difficulty,0)){startAudio();sfx('start');startHdStory(difficulty);return}if(prog.every(v=>!v)&&!clr.some(c=>c&&c.some(v=>v))){startAudio();sfx('start');setStage(0);startBattle(0)}else openStages()});on('unlock',()=>{if(Date.now()-unlockAt>1600)closeUnlock()});on('closeStages',()=>{sfx('back');title()});
 on('mmBack',()=>{sfx('back');show('memory',false)});on('mmPlay',()=>{if(mm.s===18?!(mem.s19b10&&mem.s19b10.k>0):mm.s>14?!hidDone(mm.s-15):mm.i>=prog[mm.s])return;sfx('start');show('memory',false);setStage(mm.s);startBattle(mm.i,true,true)});on('bookBtn',openBook);on('practice',()=>{startAudio();sfx('ui');state='archive';bookMode=false;setArcHead(false);show('menu',false);show('archive',true);arcStage=0;renderArchive()});
 on('closeArchive',()=>{sfx('back');title()});
 on('retry',()=>{sfx('start');if(endless){startEndless(state!=='win');return}const w=state==='win';if(w||practice)startBattle(w&&!practice?0:idx,true,practice);else if(contLeft>0)resumeFight();else{if(stage===18)startBattle(9,true,false);else{if(stage>14)setStage(14);startBattle(0,true,false)}}});
 on('toTitle',()=>{sfx('back');title()});on('quit',()=>{sfx('back');title()});
 on('pauseBtn',pause);on('resume',pause);
-on('prologue',opNext);on('ntGo',()=>{startAudio();if($('ntSkip').checked)store.set('ntSkip',1);show('notice',false);sfx('reveal');afterNotice()});$('plSkip').addEventListener('click',e=>{e.stopPropagation();startAudio();endOpening()});on('opBtn',()=>{sfx('ui');startOpening();op.m=1});addEventListener('keydown',e=>{if(state==='opening'&&!e.repeat&&(e.key==='Enter'||e.key===' ')){e.stopImmediatePropagation();opNext()}},true);on('endBtn',()=>{chapter=9;openStages()});on('roomBtn',openRoom);document.querySelectorAll('#rmTabs button').forEach(b=>b.addEventListener('click',()=>{sfx('ui');rmTab=b.dataset.t;rmTabShow()}));on('rmSkVid',openSkv);on('skvClose',closeSkv);on('skvTap',()=>{$('skvBox').classList.remove('tap');const v=$('skvV');if(skvSeg&&v.readyState>=1){try{v.currentTime=skvSeg[0]}catch(e){}}skvPlay()});on('closeRoom',()=>{sfx('back');show('room',false)});on('helpBtn',()=>{startAudio();sfx('ui');show('help',true)});on('closeHelp',()=>{sfx('back');show('help',false)});
+on('prologue',opNext);on('ntGo',()=>{startAudio();if($('ntSkip').checked)store.set('ntSkip',1);show('notice',false);sfx('reveal');afterNotice()});$('plSkip').addEventListener('click',e=>{e.stopPropagation();startAudio();endOpening()});on('opBtn',()=>{sfx('ui');startOpening();op.m=1});addEventListener('keydown',e=>{if(state==='opening'&&!e.repeat&&(e.key==='Enter'||e.key===' ')){e.stopImmediatePropagation();opNext()}},true);on('endBtn',()=>{if(!RW.rasetsu()){startAudio();sfx('lock');$('diffNote').textContent='まだ開いていない。「羅刹」で第十五夜まで越えると、終わらない夜が開く。';return}chapter=9;openStages()});on('roomBtn',openRoom);document.querySelectorAll('#rmTabs button').forEach(b=>b.addEventListener('click',()=>{sfx('ui');rmTab=b.dataset.t;rmTabShow()}));on('rmSkVid',openSkv);on('skvClose',closeSkv);on('skvTap',()=>{$('skvBox').classList.remove('tap');const v=$('skvV');if(skvSeg&&v.readyState>=1){try{v.currentTime=skvSeg[0]}catch(e){}}skvPlay()});on('closeRoom',()=>{sfx('back');show('room',false)});on('helpBtn',()=>{startAudio();sfx('ui');show('help',true)});on('closeHelp',()=>{sfx('back');show('help',false)});
 on('sound',openVol);on('setBtn',openVol);on('xferBtn',openXfer);on('xfClose',()=>{sfx('back');show('xfer',false)});
 on('xfMake',async()=>{try{const c=await xfMake();$('xfOut').value=c;$('xfCopy').disabled=false;$('xfMsg1').textContent='発行しました('+c.length+'文字)';sfx('reveal')}catch(e){$('xfMsg1').textContent='発行できませんでした';sfx('lock')}});
 on('xfCopy',async()=>{const t=$('xfOut');let ok=false;try{await navigator.clipboard.writeText(t.value);ok=true}catch(e){}if(!ok){t.focus();t.select();try{ok=document.execCommand('copy')}catch(e){}}$('xfMsg1').textContent=ok?'コピーしました':'うまくコピーできないときは、枠の中を長押しして全部選び、コピーしてください';sfx('ui')});
