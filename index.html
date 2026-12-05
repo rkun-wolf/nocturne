@@ -2035,7 +2035,7 @@ function lastSpecialX(t,c,p,k){const bx=boss.x,by=boss.y,P=Math.PI,am=aimA(bx-40
 let anom=null;
 function startAnomaly(){const h=endless?2:difficulty-1;anom={h,c:STGX[15+h].color,cr:[],seen:!!(mem[HIDK[h]]&&mem[HIDK[h]].k>0)};for(let i=0;i<9;i++){const pts=[[W*rnd(.3,.7),rnd(120,420)]];let a=rnd(0,TAU);for(let j=0;j<7;j++){a+=rnd(-.7,.7);const q=pts[pts.length-1];pts.push([q[0]+Math.cos(a)*rnd(40,110),q[1]+Math.sin(a)*rnd(30,90)])}anom.cr.push(pts)}{const kk=HIDK[h];if(!mem[kk]){mem[kk]={k:0,t:0};store.set('mem',mem)}}state='anomaly';scene=0;bullets=[];lasers=[];zones=[];emitters=[];setMusic('silent');loadArt(15+h);loadFx(15+h);syncPads()}
 // 予兆の言葉(はじまりの物語を受ける)。修羅=般若の面と六本の腕、羅刹=鬼火と額の目、暁=七つの色と十五の月
-  const ANOM_W=[['舞台袖の面が、こちらを向いた。','組まれていた六本の腕が、ほどける。','── 強い者が、来た。'],['客席の灯が、すべて消えた。','棚の奥で、額の目がひらく。','── ずっと、見ていた。'],['百五十の禍を越えても、夜は終わらない。','割れた空から、七つの色がこぼれる。','── 朝が、立ちふさがる。']],ANOM_END=590;
+  const ANOM_W=[['舞台袖の面が、こちらを向いた。','組まれていた六本の腕が、ほどける。','── ようやく、来たか。'],['客席の灯が、すべて消えた。','棚の奥で、額の目がひらく。','── ずっと、見ていた。'],['百五十の禍を越えても、夜は終わらない。','割れた空から、七つの色がこぼれる。','── 朝が、立ちふさがる。']],ANOM_END=590;
   function anomalyStep(){scene++;movePlayer();updateFX();const c=anom.c,u=scene;
    if(u===30){sfx('low');shake=10}if(u===70){sfx('siren');shake=16;flash=12;flashCol=c}if(u>70&&u<150&&u%14===0){shake=Math.max(shake,8);if(audio&&sound){const t=audio.currentTime;osc('sawtooth',rnd(60,220),t,.12,.08,{to:rnd(30,400)});noise(t,.08,.07,'bandpass',rnd(400,5000),{q:3})}}
    if(u===150){sfx('reveal');flash=26;flashCol='#ffffff';shake=24;for(let i=0;i<5;i++)rings.push({x:W*.6,y:300,r:20+i*40,vr:16-i*2,life:50,max:50,c:i%2?'#ffffff':c,w:6-i});buzz([40,30,140])}
