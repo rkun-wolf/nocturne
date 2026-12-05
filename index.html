@@ -2033,21 +2033,62 @@ function lastSpecialX(t,c,p,k){const bx=boss.x,by=boss.y,P=Math.PI,am=aimA(bx-40
  else{if(t%56===20){const n=((t/56)|0)%7;ring(bx-40,by,14,n*.22,(1.5+(n%2)*.3)*k,RB7[n],5)}if(t%112===80)fan(bx-80,by,am,5,.13,2.8*k,'#ffffff',5)}}
 // 異常:終幕のノクターンを倒したあと、夜明けが割れて隠しボスが現れる。残機とボムは回復する
 let anom=null;
-function startAnomaly(){const h=endless?2:difficulty-1;anom={h,c:STGX[15+h].color,cr:[]};for(let i=0;i<9;i++){const pts=[[W*rnd(.3,.7),rnd(120,420)]];let a=rnd(0,TAU);for(let j=0;j<7;j++){a+=rnd(-.7,.7);const q=pts[pts.length-1];pts.push([q[0]+Math.cos(a)*rnd(40,110),q[1]+Math.sin(a)*rnd(30,90)])}anom.cr.push(pts)}{const kk=HIDK[h];if(!mem[kk]){mem[kk]={k:0,t:0};store.set('mem',mem)}}state='anomaly';scene=0;bullets=[];lasers=[];zones=[];emitters=[];setMusic('silent');loadArt(15+h);loadFx(15+h);syncPads()}
-function anomalyStep(){scene++;movePlayer();updateFX();const c=anom.c;
- if(scene===30){sfx('low');shake=10}if(scene===70){sfx('siren');shake=16;flash=12;flashCol=c}if(scene>70&&scene<200&&scene%14===0){shake=Math.max(shake,8);if(audio&&sound){const t=audio.currentTime;osc('sawtooth',rnd(60,220),t,.12,.08,{to:rnd(30,400)});noise(t,.08,.07,'bandpass',rnd(400,5000),{q:3})}}
- if(scene===150){sfx('reveal');flash=26;flashCol='#ffffff';shake=24;for(let i=0;i<5;i++)rings.push({x:W*.6,y:300,r:20+i*40,vr:16-i*2,life:50,max:50,c:i%2?'#ffffff':c,w:6-i});buzz([40,30,140])}
- if(scene===205){lives=Math.max(lives,DIFF[difficulty].lives);bombs=Math.max(bombs,3);skLeft=3;sfx('life');floats.push({s:'残機・ボム・BOSSスキルが回復した',x:W/2,y:330,c:'#c9f0c0',size:16,life:200,hold:1})}
- if(scene>250){const h=anom.h;anom=null;setStage(15+h);startBattle(9,false,false)}}
-function drawAnomaly(t){if(!anom)return;const u=scene,c=anom.c,a=clamp(u/60,0,1);g.save();
- rect(-30,-30,W+60,H+60,hexA(c,.1*a+.1*clamp((u-150)/60,0,1)));
- if(u>40)for(let i=0;i<6;i++){const y=((t*37+i*131)%H),h=4+((t+i*7)%5)*5;if((t+i*3)%4<2){g.fillStyle=hexA(i%2?c:'#ffffff',.22);g.fillRect(-30+Math.sin(t+i)*30,y,W+60,h)}}
- g.strokeStyle=hexA('#ffffff',.85*clamp((u-70)/50,0,1));g.lineWidth=2.5;g.lineCap='round';for(const pts of anom.cr){const n=Math.max(1,Math.floor(pts.length*clamp((u-70)/90,0,1)));g.beginPath();g.moveTo(pts[0][0],pts[0][1]);for(let j=1;j<n;j++)g.lineTo(pts[j][0],pts[j][1]);g.stroke()}
- g.strokeStyle=hexA(c,.6*clamp((u-90)/50,0,1));g.lineWidth=7;for(const pts of anom.cr){const n=Math.max(1,Math.floor(pts.length*clamp((u-90)/90,0,1)));g.beginPath();g.moveTo(pts[0][0],pts[0][1]);for(let j=1;j<n;j++)g.lineTo(pts[j][0],pts[j][1]);g.stroke()}
- if(u>60){const k=clamp((u-60)/20,0,1)*clamp((246-u)/20,0,1),jx=(t%6<2?rnd(-6,6):0);g.globalAlpha=k;text('異 常 発 生',W/2+jx,250,54,'#ffffff','center',FM,{w:8,c:hexA(c,.9)});text('夜明けが、割れる',W/2,300,18,c,'center',FM,{w:4,c:'#0b0815'});g.globalAlpha=1}
- if(u>215)rect(-30,-30,W+60,H+60,hexA('#000000',clamp((u-215)/30,0,1)*.85));
- g.restore()}
-function finishHidden(){hidEnd=stage-15;if(!endless&&!practice){const v=continued?1:2;if(v>(clr[14][difficulty]||0)){clr[14][difficulty]=v;store.set('clr',clr)}}setStage(14);idx=9;state='ending';scene=0;syncPads();setMusic('ending');sfx('dawn');achCheck()}
+function startAnomaly(){const h=endless?2:difficulty-1;anom={h,c:STGX[15+h].color,cr:[],seen:!!(mem[HIDK[h]]&&mem[HIDK[h]].k>0)};for(let i=0;i<9;i++){const pts=[[W*rnd(.3,.7),rnd(120,420)]];let a=rnd(0,TAU);for(let j=0;j<7;j++){a+=rnd(-.7,.7);const q=pts[pts.length-1];pts.push([q[0]+Math.cos(a)*rnd(40,110),q[1]+Math.sin(a)*rnd(30,90)])}anom.cr.push(pts)}{const kk=HIDK[h];if(!mem[kk]){mem[kk]={k:0,t:0};store.set('mem',mem)}}state='anomaly';scene=0;bullets=[];lasers=[];zones=[];emitters=[];setMusic('silent');loadArt(15+h);loadFx(15+h);syncPads()}
+// 予兆の言葉(はじまりの物語を受ける)。修羅=般若の面と六本の腕、羅刹=鬼火と額の目、暁=七つの色と十五の月
+  const ANOM_W=[['舞台袖の面が、こちらを向いた。','組まれていた六本の腕が、ほどける。','── 強い者が、来た。'],['客席の灯が、すべて消えた。','棚の奥で、額の目がひらく。','── ずっと、見ていた。'],['百五十の禍を越えても、夜は終わらない。','割れた空から、七つの色がこぼれる。','── 朝が、立ちふさがる。']],ANOM_END=590;
+  function anomalyStep(){scene++;movePlayer();updateFX();const c=anom.c,u=scene;
+   if(u===30){sfx('low');shake=10}if(u===70){sfx('siren');shake=16;flash=12;flashCol=c}if(u>70&&u<150&&u%14===0){shake=Math.max(shake,8);if(audio&&sound){const t=audio.currentTime;osc('sawtooth',rnd(60,220),t,.12,.08,{to:rnd(30,400)});noise(t,.08,.07,'bandpass',rnd(400,5000),{q:3})}}
+   if(u===150){sfx('reveal');flash=26;flashCol='#ffffff';shake=24;for(let i=0;i<5;i++)rings.push({x:W*.6,y:300,r:20+i*40,vr:16-i*2,life:50,max:50,c:i%2?'#ffffff':c,w:6-i});buzz([40,30,140])}
+   anomMusic(u);
+   if(u===505){flash=22;flashCol=anom.h===2?'#fff1d0':c;shake=20;buzz([60,40,160]);for(let i=0;i<4;i++)rings.push({x:W*.68,y:292,r:30+i*46,vr:15-i*2,life:46,max:46,c:i%2?'#ffffff':c,w:6-i})}
+   if(u===525){lives=Math.max(lives,DIFF[difficulty].lives);bombs=Math.max(bombs,3);skLeft=3;sfx('life');floats.push({s:'残機・ボム・BOSSスキルが回復した',x:W/2,y:470,c:'#c9f0c0',size:16,life:120,hold:1})}
+   if(u>ANOM_END){const h=anom.h;anom=null;setStage(15+h);startBattle(9,false,false)}}
+  // 予兆の曲:強い者が出てくる前の、重い曲。ボスごとに楽器と進み方が違う
+  function anomMusic(u){if(!audio||u<150||u>560)return;const h=anom.h,t=audio.currentTime,o={out:musicG},k=u-150,R=[38,37,48][h];
+   const taiko=(v,f=92)=>{osc('sine',f,t,.42,v,{to:f*.45,out:musicG});noise(t,.07,v*.5,'lowpass',500,o)},bell=(m,v)=>{osc('sine',mf(m),t,3,v,o);osc('sine',mf(m)*2.76,t,2,v*.4,o);osc('sine',mf(m)*5.4,t,1.2,v*.2,o)};
+   if(k===0){osc('sine',mf(R-12),t,7.4,.1,{out:musicG,att:1.2});osc('sawtooth',mf(R),t,7.4,.03,{out:musicG,att:1.6});osc('sawtooth',mf(R)*1.006,t,7.4,.026,{out:musicG,att:2})}
+   if(h===0){ // 修羅:戦の太鼓と低い金管。拍がだんだん詰まり、六つの太刀筋が鳴る
+    const bf=k<240?30:15;if(k%bf===0){const n=(k/bf|0)%8;if([1,0,1,1,1,0,1,1][n])taiko(.17+(k>=240?.05:0));if(n===0||n===4)for(const m of [R,R+7,R+12])osc('sawtooth',mf(m),t,.75,.05,{out:musicG,att:.03});if(n===6&&k>110)osc('sawtooth',mf(R+13),t,.5,.04,{out:musicG,att:.03})}
+    for(let i=0;i<6;i++)if(k===100+i*22){noise(t,.16,.1,'highpass',3200,o);osc('sawtooth',mf(R+36+i*2),t,.14,.05,{to:mf(R+19),out:musicG})}
+    if(k===355){taiko(.26,70);noise(t,2.4,.07,'bandpass',900,{q:6,out:musicG});for(const m of [R-12,R,R+7,R+12,R+13])osc('sawtooth',mf(m),t,2.2,.045,{out:musicG,att:.02})}}
+   else if(h===1){ // 羅刹:弔いの鐘と心臓の音。半音でにごる低い声、鬼火の音、ひらく目
+    if(k%80===0&&k<350)bell(R+12,.09);const hb=k<240?40:26;if(k%hb===0||k%hb===8)osc('sine',58,t,.3,.15,{to:38,out:musicG});
+    if(k===60)for(const m of [R,R+1,R+7])osc('triangle',mf(m),t,5.6,.045,{out:musicG,att:2.2});
+    if(k===170)for(const m of [R+12,R+13,R+18])osc('triangle',mf(m),t,4,.035,{out:musicG,att:1.8});
+    for(let i=0;i<8;i++)if(k===50+i*18)osc('sine',mf(R+36+[0,3,7,8,12,15,19,20][i]),t,.9,.035,o);
+    if(k===230){osc('sine',mf(R+24),t,1.6,.05,{to:mf(R+36),out:musicG});osc('sawtooth',mf(R+12),t,1.6,.03,{to:mf(R+23),out:musicG})}
+    if(k===355){bell(R,.15);bell(R+1,.09);taiko(.24,64);noise(t,1.6,.05,'bandpass',600,{q:4,out:musicG})}}
+   else{ // 暁:オルガンのような和音がふくらみ、十五の月と一緒に音が一つずつ昇る
+    if(k===20){for(const m of [R-12,R-5,R,R+2,R+7])osc('triangle',mf(m),t,6.6,.045,{out:musicG,att:2.5});for(const m of [R,R+7])osc('sawtooth',mf(m),t,6.6,.015,{out:musicG,att:3})}
+    for(let i=0;i<15;i++)if(k===50+i*13){const sc=[0,2,3,5,7,9,10],m=R+12+sc[i%7]+12*(i/7|0);osc('triangle',mf(m),t,1.1,.05,o);osc('sine',mf(m+12),t,.8,.02,o)}
+    if(k%72===0&&k<230)taiko(.13,66);if(k>230&&k<350&&k%5===0)osc('sine',70,t,.2,.03+.1*(k-230)/120,{to:52,out:musicG});
+    if(k===355){for(const m of [R-12,R,R+4,R+7,R+12,R+16])osc('sawtooth',mf(m),t,2.6,.04,{out:musicG,att:.02});noise(t,1.9,.07,'highpass',5000,o);taiko(.26,60)}}}
+  function drawAnomaly(t){if(!anom)return;const u=scene,c=anom.c,a=clamp(u/60,0,1),ca=clamp((235-u)/60,0,1);g.save();
+   rect(-30,-30,W+60,H+60,hexA(c,.1*a+.1*clamp((u-150)/60,0,1)));
+   if(u>40&&u<175)for(let i=0;i<6;i++){const y=((t*37+i*131)%H),h=4+((t+i*7)%5)*5;if((t+i*3)%4<2){g.fillStyle=hexA(i%2?c:'#ffffff',.22);g.fillRect(-30+Math.sin(t+i)*30,y,W+60,h)}}
+   if(u>150){rect(-30,-30,W+60,H+60,hexA('#05030a',.88*clamp((u-150)/30,0,1)));anomOmen(u,t,c,anom.h)}
+   if(ca>0){g.strokeStyle=hexA('#ffffff',.85*clamp((u-70)/50,0,1)*ca);g.lineWidth=2.5;g.lineCap='round';for(const pts of anom.cr){const n=Math.max(1,Math.floor(pts.length*clamp((u-70)/90,0,1)));g.beginPath();g.moveTo(pts[0][0],pts[0][1]);for(let j=1;j<n;j++)g.lineTo(pts[j][0],pts[j][1]);g.stroke()}
+    g.strokeStyle=hexA(c,.6*clamp((u-90)/50,0,1)*ca);g.lineWidth=7;for(const pts of anom.cr){const n=Math.max(1,Math.floor(pts.length*clamp((u-90)/90,0,1)));g.beginPath();g.moveTo(pts[0][0],pts[0][1]);for(let j=1;j<n;j++)g.lineTo(pts[j][0],pts[j][1]);g.stroke()}}
+   if(u>60&&u<180){const k=clamp((u-60)/20,0,1)*clamp((176-u)/20,0,1),jx=(t%6<2?rnd(-6,6):0);g.globalAlpha=k;text('異 常 発 生',W/2+jx,250,54,'#ffffff','center',FM,{w:8,c:hexA(c,.9)});text('夜明けが、割れる',W/2,300,18,c,'center',FM,{w:4,c:'#0b0815'});g.globalAlpha=1}
+   if(u>552)rect(-30,-30,W+60,H+60,hexA('#000000',clamp((u-552)/32,0,1)*.9));
+   g.restore()}
+  // 予兆の絵:暗がりの奥に、そのボスの影としるしが現れる
+  function anomOmen(u,t,c,h){const k=u-150,bx=W*.68,by=292,P=Math.PI,dk=artDark[HIDK[h]],sa=clamp((k-70)/170,0,1);
+   const glow=(x,y,r,col,al)=>{if(al<=0)return;const rg=g.createRadialGradient(x,y,r*.06,x,y,r);rg.addColorStop(0,hexA(col,al));rg.addColorStop(1,hexA(col,0));g.fillStyle=rg;g.beginPath();g.arc(x,y,r,0,TAU);g.fill()};
+   if(h===0){const wa=clamp((k-30)/120,0,1);glow(bx,by,310,c,.14*wa+.5*sa);g.save();g.translate(bx,by-8);g.rotate(t*.006);g.strokeStyle=hexA(c,.38*wa);g.lineWidth=3;for(const r of [212,186])g.beginPath(),g.arc(0,0,r,0,TAU),g.stroke();for(let i=0;i<8;i++){const an=i*TAU/8;g.beginPath();g.moveTo(Math.cos(an)*46,Math.sin(an)*46);g.lineTo(Math.cos(an)*212,Math.sin(an)*212);g.stroke()}g.restore()}
+   else if(h===1)glow(bx,by,300,c,.46*sa);
+   else{const ra=clamp((k-30)/200,0,1),lg=g.createLinearGradient(0,H,0,H-440*ra-1);lg.addColorStop(0,hexA('#fff1d0',.7*ra));lg.addColorStop(1,hexA('#ffd9a0',0));g.fillStyle=lg;g.fillRect(-30,0,W+60,H+30);
+    for(let i=0;i<7;i++){const ia=clamp((k-60-i*14)/60,0,1);if(ia<=0)continue;g.strokeStyle=hexA(RB7[i],.6*ia);g.lineWidth=9;g.beginPath();g.arc(bx,by+150,(336-i*13)*(.72+.28*ia),P,TAU);g.stroke()}
+    glow(bx,by,300,'#fff1d0',.62*sa);
+    for(let i=0;i<15;i++){const ma=clamp((k-50-i*13)/20,0,1);if(ma<=0)continue;const an=P+(i+.5)*P/15,mx=bx+Math.cos(an)*374,my=by+150+Math.sin(an)*374;glow(mx,my,16,'#fff8e8',.5*ma);g.fillStyle=hexA('#fff8e8',.95*ma);g.beginPath();g.arc(mx,my,6,0,TAU);g.fill();g.fillStyle=hexA('#0b0815',.85*ma);g.beginPath();g.arc(mx+(i-7)*.9,my,6*Math.abs(i-7)/7.6,0,TAU);g.fill()}}
+   if(dk&&sa>0){const hh=380*(1+.06*sa),ww=hh*dk.width/dk.height;g.save();g.globalAlpha=sa*.97;g.imageSmoothingEnabled=true;g.drawImage(dk,bx-ww/2,by-hh/2+(1-sa)*18,ww,hh);g.restore()}
+   if(h===0){const S=[[-150,-120,150,40],[160,-140,-120,70],[-170,10,170,-60],[140,120,-150,-30],[-90,-170,60,170],[100,-170,-70,170]];g.lineCap='round';
+    for(let i=0;i<6;i++){const q=k-100-i*22;if(q<0)continue;const sl=S[i],pp=clamp(q/7,0,1),fl=clamp(1-q/26,0,1);g.strokeStyle=hexA(fl>0?'#ffffff':c,.7+.3*fl);g.lineWidth=2.5+5*fl;g.beginPath();g.moveTo(bx+sl[0],by+sl[1]);g.lineTo(bx+sl[0]+(sl[2]-sl[0])*pp,by+sl[1]+(sl[3]-sl[1])*pp);g.stroke()}}
+   else if(h===1){for(let i=0;i<8;i++){const q=k-50-i*18;if(q<0)continue;const an=-P/2+i*TAU/8+.39,fx=bx+Math.cos(an)*236,fy=by+Math.sin(an)*186+Math.sin(t*.05+i)*5,fa=clamp(q/20,0,1)*(.75+.25*Math.sin(t*.3+i*2));glow(fx,fy,36,'#9fc4ff',.8*fa);g.fillStyle=hexA('#eaf3ff',.92*fa);g.beginPath();g.moveTo(fx,fy-15-3*Math.sin(t*.4+i));g.quadraticCurveTo(fx+9,fy,fx,fy+8);g.quadraticCurveTo(fx-9,fy,fx,fy-15);g.fill()}
+    const eo=clamp((k-230)/60,0,1);if(eo>0){const ex=bx,ey=by-214,ew=96,eh=36*eo;g.save();g.beginPath();g.moveTo(ex-ew,ey);g.quadraticCurveTo(ex,ey-eh*1.5,ex+ew,ey);g.quadraticCurveTo(ex,ey+eh*1.5,ex-ew,ey);g.closePath();g.fillStyle='#0a1030';g.fill();g.strokeStyle=hexA('#cfe0ff',.9);g.lineWidth=2.5;g.stroke();g.clip();glow(ex,ey,64,'#6f9cff',.95);g.fillStyle='#eaf3ff';g.beginPath();g.arc(ex,ey,18,0,TAU);g.fill();g.fillStyle='#05030a';g.beginPath();g.ellipse(ex,ey,4.5,17,0,0,TAU);g.fill();g.restore()}}
+   const Lw=ANOM_W[h],at=[40,140,250];for(let i=0;i<3;i++){const q=k-at[i];if(q<0)continue;const fi=clamp(q/40,0,1),last=i===2;g.globalAlpha=fi*clamp((402-k)/30,0,1);text(Lw[i],W*.055,214+i*56+(1-fi)*8,last?31:22,last?(h===2?'#fff1d0':c):'#efe6fa','left',FM,{w:6,c:'#05030a'})}g.globalAlpha=1;
+   if(anom.seen&&k>30&&k<340){g.globalAlpha=.5;text('画面にふれると、とばせる',W-24,H-56,11,'#b9aecb','right');g.globalAlpha=1}}
+  function finishHidden(){hidEnd=stage-15;if(!endless&&!practice){const v=continued?1:2;if(v>(clr[14][difficulty]||0)){clr[14][difficulty]=v;store.set('clr',clr)}}setStage(14);idx=9;state='ending';scene=0;syncPads();setMusic('ending');sfx('dawn');achCheck()}
 // ---------- 隠しボス:図鑑・変身の演出・締めの言葉 ----------
 const HIDK=['s16b10','s17b10','s18b10'],hidDone=h=>!!(mem[HIDK[h]]&&mem[HIDK[h]].k>0),hidSeen=h=>!!mem[HIDK[h]];
 const HIDHOW=['修羅で、終幕のノクターンを倒す','羅刹で、終幕のノクターンを倒す','終わらない夜で、百五十体目を倒す'];
@@ -2083,11 +2124,12 @@ const YKPRO=[
 const ykCG={};const ykCGL=k=>{let o=ykCG[k];if(!o){o=ykCG[k]=new Image();o.onerror=()=>{o.bad=1};o.src='art/'+k+'.webp'}return o};const ykOK=o=>o&&o.naturalWidth&&!o.bad;
 const HDPRO=[
    [['朝は来た。','けれど幕は、もう一度上がる。'],['同じ十五の夜。同じ百五十の禍。','ただ、役者たちの様子がおかしい。','今度は、誰も手を抜かない。'],['舞台袖に、般若の面がひとつ。','六本の腕を組んだまま、','強い者が来るのを待っている。'],['修羅の夜が、はじまる。']],
-   [['いちばん深い夜の幕が、上がる。','客席の灯は、すべて消えた。'],['禍はさらに色を変え、','舞台を照らすのは、青い鬼火だけ。','ここから先に、手加減はない。'],['棚の奥で、鬼の面が目を閉じている。','額の三つ目だけが、うすく開いて、','こちらを見ていた。'],['羅刹の夜が、はじまる。']]];
+   [['いちばん深い夜の幕が、上がる。','客席の灯は、すべて消えた。'],['禍はさらに色を変え、','舞台を照らすのは、青い鬼火だけ。','ここから先に、手加減はない。'],['棚の奥で、鬼の面が目を閉じている。','額の三つ目だけが、うすく開いて、','こちらを見ていた。'],['羅刹の夜が、はじまる。']],
+   [['朝は、何度も来た。','それでも舞台の灯は、まだ落ちない。'],['第一夜から、第十五夜まで。','百五十の禍が、ひと続きに並ぶ。','幕間は、ない。'],['その夜の果てに、','誰のものでもない夜明けが、','虹をまとって立っている。'],['終わらない夜が、はじまる。']]];
   const opPages=()=>op&&op.hd?HDPRO[op.hd-1]:op&&op.yk?YKPRO:PROLOGUE;
   // 修羅・羅刹で初めて出撃するときの、短い物語。舞台袖で待つ者(隠しボス)の影だけを見せる
   function startHdStory(d){for(const id of ['menu','stages','help','room'])show(id,false);loadArt(14+d);state='opening';scene=0;op={p:0,t:0,hd:d,m:1};show('prologue',true);syncPads();musicMode='';setMusic('silent');opPage()}
-  function endHdStory(){const d=op.hd;op=null;store.set('hdp'+d,1);show('prologue',false);title();flash=26;flashCol=STGX[14+d].color;if(audio)sfx('reveal');openStages()}
+  function endHdStory(){const d=op.hd;op=null;store.set('hdp'+d,1);show('prologue',false);if(d===3){flash=26;flashCol='#ffe9c8';if(audio)sfx('reveal');startEndless(false);return}title();flash=26;flashCol=STGX[14+d].color;if(audio)sfx('reveal');openStages()}
   function drawHdPro(p,u,t,a){const d=op.hd,c=STGX[14+d].color,cx=W/2,dk=artDark['s'+(15+d)+'b10'];rect(-30,-30,W+60,H+60,hexA('#05030a',.9));
    for(let i=0;i<40;i++){const sx=(i*197.3)%W,sy=(i*71.9)%(H*.55)+10,tw=.14+.14*Math.sin(t*.04+i*2.1);g.fillStyle=hexA(i%5?'#d9c8f0':'#ffffff',tw);g.fillRect(sx,sy,1.5,1.5)}
    const glow=(x,y,r,al)=>{const rg=g.createRadialGradient(x,y,r*.08,x,y,r);rg.addColorStop(0,hexA(c,al));rg.addColorStop(1,hexA(c,0));g.fillStyle=rg;g.beginPath();g.arc(x,y,r,0,TAU);g.fill()};
@@ -2099,9 +2141,9 @@ const HDPRO=[
      for(let i=0;i*26<cw;i++){const fx0=ex+sg*i*26,al=(.16-.1*Math.abs(Math.sin(i*1.7)))*a*clamp(1-i*26/420,0,1);g.fillStyle=hexA(c,al);g.fillRect(sg<0?fx0-26:fx0,y-175,13,350)}
      const cg=g.createLinearGradient(ex,0,ex+sg*90,0);cg.addColorStop(0,hexA('#fff0d8',.3*a));cg.addColorStop(1,hexA('#fff0d8',0));g.fillStyle=cg;g.fillRect(sg<0?ex-90:ex,y-175,90,350);g.fillStyle=hexA(c,.8*a);g.fillRect(ex-1,y-175,2,350)}}
    else if(p===1){ // 色の変わった禍たちの影
-    [1,9,6].forEach((bi,j)=>{const x=cx+(j-1)*230,y=232+(j===1?-8:10),al=clamp((u-20-j*45)/70,0,1);glow(x,y,150+(j===1?40:0),.62*al*(.8+.2*Math.sin(t*.05+j)));sprite(BS[0][bi].sprite,x,y,j===1?230:180,{dark:1,alpha:al})})}
+    const L=d===3?[1,3,9,6,7]:[1,9,6],mid=(L.length-1)/2,gap=d===3?150:230;L.forEach((bi,j)=>{const big=j===mid,x=cx+(j-mid)*gap,y=232+(big?-8:10),al=clamp((u-20-j*(d===3?28:45))/70,0,1);glow(x,y,(d===3?110:150)+(big?40:0),.62*al*(.8+.2*Math.sin(t*.05+j)));sprite(BS[0][bi].sprite,x,y,big?(d===3?190:230):(d===3?140:180),{dark:1,alpha:al})})}
    else{ // 舞台袖で待つ者の影
-    const last=p===3,al=clamp((u-(last?0:40))/110,0,1),hh=(last?380:320)*(1+.012*Math.sin(t*.04)),y=238-(last?0:al*10);glow(cx,y,last?340:280,(last?.9:.66)*al*(.82+.18*Math.sin(t*.06)));
+    const last=p===3,al=clamp((u-(last?0:40))/110,0,1),hh=(last?380:320)*(1+.012*Math.sin(t*.04)),y=238-(last?0:al*10);glow(cx,y,last?340:280,(last?.9:.66)*al*(.82+.18*Math.sin(t*.06)));if(d===3)for(let i=0;i<7;i++){const ia=clamp((u-30-i*12)/60,0,1)*al;g.strokeStyle=hexA(RB7[i],.55*ia);g.lineWidth=7;g.beginPath();g.arc(cx,y+hh*.42,(hh*.78-i*10),Math.PI,TAU);g.stroke()}
     if(dk){const ww=hh*dk.width/dk.height;g.save();g.globalAlpha=al*(last?.95:.8);g.imageSmoothingEnabled=true;g.drawImage(dk,cx-ww/2,y-hh/2,ww,hh);g.restore()}
     if(last){const fl=clamp(1-u/40,0,1);if(fl>0)rect(-30,-30,W+60,H+60,hexA(c,.35*fl));g.fillStyle=hexA(c,.6*al);g.fillRect(cx-260*al,y+hh/2+6,520*al,2)}}}
 function startYkStory(){ykAnn=null;closeUnlock();for(const id of ['menu','stages','help','room','archive','memory','result'])show(id,false);practice=false;endless=false;setStage(18);loadArt(18);loadFx(18);[0,1,2,4].forEach(makuLoad);ykCGL('yk_seam');ykCGL('yk_arrive');state='opening';scene=0;op={p:0,t:0,yk:1,m:1};show('prologue',true);syncPads();musicMode='';setMusic('roll');opPage()}
@@ -2151,7 +2193,7 @@ function drawYkPro(p,u,t,a,im){const cx=W/2,C=tcdC,dk=p<6;rect(-30,-30,W+60,H+60
   const e=1-Math.pow(1-clamp(u/140,0,1),3),hx=lerp(-60,W*.22,p===7?1:e),hy=300+Math.sin(t*.06)*6;drawRkun(hx,hy,150,{},t);
   if(p===7){const v=clamp(u/60,0,1);rect(0,0,W,H,hexA('#2a1648',.25*v))}veil()}}
 
-function opPage(){const PR=opPages();const el=$('plText');el.replaceChildren();el.classList.toggle('last',op.p===PR.length-1);PR[op.p].forEach((s,i)=>{const p=document.createElement('p');p.textContent=s;p.style.animationDelay=(.35+i*1.4)+'s';el.append(p)});op.t=0;if(audio)sfx(op.p===PR.length-1?'reveal':'ui');if(op.p===2&&audio&&!op.yk)sfx(op.hd?'low':'start');if(op.hd&&op.p===3&&audio)sfx('siren')}
+function opPage(){const PR=opPages();const el=$('plText');el.replaceChildren();el.classList.toggle('last',op.p===PR.length-1);PR[op.p].forEach((s,i)=>{const p=document.createElement('p');p.textContent=s;p.style.animationDelay=(.35+i*1.4)+'s';el.append(p)});op.t=0;if(audio)sfx(op.p===PR.length-1?'reveal':'ui');if(op.p===2&&audio&&!op.yk)sfx(op.hd?'low':'start');if(op.hd&&op.p===3&&audio)sfx(op.hd===3?'dawn':'siren')}
 function startOpening(){setStage(0);omenI(1);omenI(15);state='opening';scene=0;op={p:0,t:0};for(const id of ['menu','help','room'])show(id,false);show('prologue',true);syncPads();opPage()}
 function opAdv(){if(!op)return;if(++op.p>=opPages().length){endOpening();return}flash=10;flashCol='#0b0815';opPage()}
 function opNext(){startAudio();if(op&&!op.m){op.m=1;musicMode='';setMusic('title')}if(!op||op.t<45)return;opAdv()}
@@ -2332,7 +2374,7 @@ function closeSkv(){sfx('back');clearInterval(skvT);skvSeg=null;try{$('skvV').pa
 function openRoom(){startAudio();sfx('ui');renderRoom();rmTabShow();show('room',true);skvPrefetch()}
 // 終わらない夜:第一夜から第十五夜まで、百五十体と続けて戦う
 function saveCP(){endl.cp={d:difficulty,s:stage,r:endRetry,sc:score,m:misses};store.set('endl',endl)}
-function startEndless(resume){const cp=resume&&endl.cp&&endl.cp.d===difficulty?endl.cp:null;show('stages',false);setStage(cp?cp.s:0);endlessNext=true;startBattle(0);endRetry=cp?cp.r:0;if(cp){score=shownScore=cp.sc;misses=cp.m}contLeft=0;saveCP();floats.push({s:'終わらない夜  '+STGA(stage).name,x:W/2,y:190,c:'#ffe7a8',size:20,life:200,hold:1})}
+function startEndless(resume){if(!resume&&!store.get('hdp3',0)){startAudio();startHdStory(3);return}const cp=resume&&endl.cp&&endl.cp.d===difficulty?endl.cp:null;show('stages',false);setStage(cp?cp.s:0);endlessNext=true;startBattle(0);endRetry=cp?cp.r:0;if(cp){score=shownScore=cp.sc;misses=cp.m}contLeft=0;saveCP();floats.push({s:'終わらない夜  '+STGA(stage).name,x:W/2,y:190,c:'#ffe7a8',size:20,life:200,hold:1})}
 function endlessNight(){setStage(stage+1);skLeft=3;skUse=0;const up=lives<5;if(up)lives++;startBattle(0,false,false);saveCP();floats.push({s:STGA(stage).name+(up?'   残機 +1':''),x:W/2,y:190,c:'#ffe7a8',size:20,life:200,hold:1});if(up)sfx('life')}
 function endlessCard(grid){const d=difficulty,b=endl.best[d]||0,cp=endl.cp&&endl.cp.d===d?endl.cp:null,el=document.createElement('div');el.className='scard endl';el.style.setProperty('--c','#ffd27a');
  el.innerHTML=`<div><small>特別な夜  難易度 ${DIFF[d].name}</small><br><b>終わらない夜</b></div><div class="e-txt">第一夜から第十五夜まで、百五十体と続けて戦う。夜を越えるたびに残機が一つ戻り、そこまでの道のりが記録される。力尽きても、その夜の最初からやり直せる。ただし、やり直せるのは3回まで。使い切ると、第一夜からになる。踏破すると、あーるくん。が虹色に輝く。</div><div><i>${cp?'やり直し 残り '+(END_RETRY-cp.r)+' 回　':''}最高到達 ${b} / 150 体${endl.clear[d]?'　踏破済(やり直し '+(endl.clear[d]-1)+' 回)':''}</i><div class="bar"><u style="width:${b/1.5}%"></u></div></div><div class="e-btn"></div>`;
@@ -3934,7 +3976,7 @@ addEventListener('keydown',e=>{const k=e.key.length===1?e.key.toLowerCase():e.ke
 addEventListener('keyup',e=>{keys[e.key.length===1?e.key.toLowerCase():e.key]=false});
 addEventListener('blur',()=>{for(const k in keys)keys[k]=false;if(['play','warning','clear'].includes(state))pause()});
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&['play','warning','clear'].includes(state))pause()});
-C.addEventListener('pointerdown',e=>{if(state==='roll'&&roll){roll.fast=1;return}if(state==='maku'){makuTap();return}if(state==='ending'){scene=Math.max(scene,stage===14?1490:500);return}if(!['play','warning','clear'].includes(state)||drag)return;try{C.setPointerCapture(e.pointerId)}catch(_){}drag={id:e.pointerId,x:e.clientX,y:e.clientY}});
+C.addEventListener('pointerdown',e=>{if(state==='anomaly'&&anom&&anom.seen&&scene>180&&scene<490){scene=490;return}if(state==='roll'&&roll){roll.fast=1;return}if(state==='maku'){makuTap();return}if(state==='ending'){scene=Math.max(scene,stage===14?1490:500);return}if(!['play','warning','clear'].includes(state)||drag)return;try{C.setPointerCapture(e.pointerId)}catch(_){}drag={id:e.pointerId,x:e.clientX,y:e.clientY}});
 C.addEventListener('pointermove',e=>{if(!drag||drag.id!==e.pointerId)return;const sx=e.clientX-drag.x,sy=e.clientY-drag.y;drag.x=e.clientX;drag.y=e.clientY;if(state==='paused'||dying)return;const f=pxScale*(slowTouch?.5:1.15)*(drowsy>0?.45:1),dx=(rot?sy:sx)*f,dy=(rot?-sx:sy)*f;player.x=clamp(player.x+dx,26,W-50);player.y=clamp(player.y+dy,96,520);player.dragVy=(player.dragVy||0)+dy});
 const endDrag=e=>{if(drag&&drag.id===e.pointerId)drag=null};C.addEventListener('pointerup',e=>{if(roll)roll.fast=0});addEventListener('pointerup',endDrag);C.addEventListener('pointercancel',endDrag);
 document.addEventListener('contextmenu',e=>e.preventDefault());document.addEventListener('gesturestart',e=>e.preventDefault());
