@@ -391,6 +391,20 @@ h1 span{display:block;background:linear-gradient(180deg,#f0dcff 20%,#b98cf0 60%,
 #shareBox .brow{gap:calc(var(--u)*1.2)}
 #shareBox .brow .btn{min-width:calc(var(--u)*22);font-size:calc(var(--u)*2.5);padding:calc(var(--u)*1.5) calc(var(--u)*2);justify-content:center}
 #shareBox .btn.off{opacity:.35;pointer-events:none}
+
+/* 一行で収まるところは、途中で改行させない(縦持ちの細い画面でも) */
+.a-head h2,.rm-ttl h2,.tabs button,.mini,#shareBox .btn{white-space:nowrap}
+.a-head{gap:calc(var(--u)*1.4)}.a-head>div:first-child{flex:0 0 auto}
+#archive .a-head h2{font-size:calc(var(--u)*4)}
+#stageTabs{flex:0 1 auto;min-width:0;gap:calc(var(--u)*.7)}
+#stageTabs button{padding:calc(var(--u)*1) calc(var(--u)*1.25);font-size:calc(var(--u)*1.95);letter-spacing:.03em}
+#stageTabs .tsep{width:calc(var(--u)*.8)}
+#archive .a-foot{position:relative;font-size:calc(var(--u)*1.7);padding-right:calc(var(--u)*19);min-height:calc(var(--u)*3.4)}#archive.book .a-foot{padding-right:0}
+#shRate{position:absolute;right:0;top:50%;transform:translateY(-50%);font-size:calc(var(--u)*1.7);padding:calc(var(--u)*.7) calc(var(--u)*1.3)}#archive.book #shRate{display:none}
+#memory .brow{flex-wrap:nowrap}
+#memory .brow .btn{min-width:0;flex:0 1 auto;white-space:nowrap;font-size:calc(var(--u)*2.7);padding:calc(var(--u)*1.9) calc(var(--u)*2);gap:calc(var(--u)*1.2)}
+.scard b{display:inline-block;max-width:100%;white-space:nowrap;overflow:hidden;vertical-align:bottom}
+#diffNote.warn{color:#ff6b7a;text-shadow:0 0 calc(var(--u)*1.2) rgba(255,70,90,.45)}
 </style>
 </head>
 <body>
@@ -428,9 +442,9 @@ h1 span{display:block;background:linear-gradient(180deg,#f0dcff 20%,#b98cf0 60%,
   </div>
 
   <div id="archive" class="overlay hidden">
-    <div class="a-head"><div><span class="tag">BOSS MEMORY</span><h2>BOSSの記憶</h2></div><div id="stageTabs" class="tabs"></div><div class="a-btns" style="display:flex;gap:calc(var(--u)*1)"><button id="shRate" class="btn mini">達成率をシェア</button><button id="closeArchive" class="btn mini">もどる</button></div></div>
+    <div class="a-head"><div><span class="tag">BOSS MEMORY</span><h2>BOSSの記憶</h2></div><div id="stageTabs" class="tabs"></div><button id="closeArchive" class="btn mini">もどる</button></div>
     <div id="bossGrid"></div>
-    <div class="a-foot">倒したボスの記憶がここに残ります。開けるのは、連戦で順番に倒したボスと、その次の一体だけです。<span id="crownCnt"></span></div>
+    <div class="a-foot">倒したボスの記憶がここに残ります。開けるのは、連戦で順番に倒したボスと、その次の一体だけです。<span id="crownCnt"></span><button id="shRate" class="btn mini">達成率をシェア</button></div>
   </div>
 
   <div id="stages" class="overlay hidden">
@@ -3260,7 +3274,7 @@ function playUnlockD(d,n){const tc=d===1?'#8ff5b8':'#9cc8ff';playBand('STAGE '+(
 function checkUnlockD(){if(!hardOpen())return;const u=store.get('ulkd',null)||[0,-1,-1],q=[];for(const d of [1,2]){let n=0;for(let i=0;i<STG.length;i++)if(stageOpenD(i,d))n=i;if(u[d]<0){u[d]=n;continue}if(n>u[d]){u[d]=n;q.push([d,n])}}store.set('ulkd',u);if(!q.length)return;const busy=!$('unlock').classList.contains('hidden');q.forEach(([d,n],j)=>setTimeout(()=>{if(state==='title')playUnlockD(d,n)},(busy?4800:700)+j*4800))}
 function checkUnlock(){let n=0;for(let i=1;i<5;i++)if(stageOpen(i))n=i;if(prog[4]>=10)n=5;for(let i=5;i<STG.length;i++)if(stageOpen(i))n=i+1;if(prog[STG.length-1]>=10)n=STG.length+1;if(n>store.get('ulk',0)){store.set('ulk',n);playUnlock(n)}}
 const DK=()=>DIFF[difficulty].k,END_RETRY=3;const hardOpen=()=>prog[STG.length-1]>=10;
-function setDifficulty(d){if(d>0&&!hardOpen())d=0;difficulty=d;store.set('diff',d);document.querySelectorAll('.diff button').forEach(b=>{b.classList.toggle('sel',+b.dataset.d===d);const lk=+b.dataset.d>0&&!hardOpen();b.classList.toggle('lock',lk);b.querySelector('u').textContent=lk?'宵の第十五夜を越えると開く':['残機5・撃破で回復','残機3・撃破で回復','残機3・二体ごとに回復'][+b.dataset.d];{const dd=+b.dataset.d;let mk=b.querySelector('.dmk');if(!mk){mk=document.createElement('s');mk.className='dmk';b.append(mk)}const n=STG.filter((_,q)=>clrOf(q,dd)>0).length,st=STG.every((_,q)=>clrOf(q,dd)>1);mk.className='dmk'+(n>=STG.length?' all':'')+(lk||!n?' off':'');mk.textContent=n>=STG.length?(st?'★制覇':'制覇'):n+'/'+STG.length;b.title=n>=STG.length?DIFF[dd].name+'の十五夜をすべて越えた'+(st?'(すべて星の印つき)':''):n?DIFF[dd].name+'で'+n+'夜まで越えた':''}});$('diffNote').textContent=DIFF[d].note;$('best').textContent='BEST '+String(Math.max(...best.map(b=>b[d]||0))).padStart(8,'0')+'  ['+DIFF[d].name+']'}
+function setDifficulty(d){if(d>0&&!hardOpen())d=0;difficulty=d;store.set('diff',d);document.querySelectorAll('.diff button').forEach(b=>{b.classList.toggle('sel',+b.dataset.d===d);const lk=+b.dataset.d>0&&!hardOpen();b.classList.toggle('lock',lk);b.querySelector('u').textContent=lk?'宵の第十五夜を越えると開く':['残機5・撃破で回復','残機3・撃破で回復','残機3・二体ごとに回復'][+b.dataset.d];{const dd=+b.dataset.d;let mk=b.querySelector('.dmk');if(!mk){mk=document.createElement('s');mk.className='dmk';b.append(mk)}const n=STG.filter((_,q)=>clrOf(q,dd)>0).length,st=STG.every((_,q)=>clrOf(q,dd)>1);mk.className='dmk'+(n>=STG.length?' all':'')+(lk||!n?' off':'');mk.textContent=n>=STG.length?(st?'★制覇':'制覇'):n+'/'+STG.length;b.title=n>=STG.length?DIFF[dd].name+'の十五夜をすべて越えた'+(st?'(すべて星の印つき)':''):n?DIFF[dd].name+'で'+n+'夜まで越えた':''}});clearTimeout(dnT);$('diffNote').classList.remove('warn');$('diffNote').textContent=DIFF[d].note;$('best').textContent='BEST '+String(Math.max(...best.map(b=>b[d]||0))).padStart(8,'0')+'  ['+DIFF[d].name+']'}
 
 /* ---------- 更新 ---------- */
 function movePlayer(){const slow=keys.Shift||slowTouch,sp=(slow?1.8:4.4)*(drowsy>0?.45:1);const dx=(keys.ArrowRight||keys.d?1:0)-(keys.ArrowLeft||keys.a?1:0),dy=(keys.ArrowDown||keys.s?1:0)-(keys.ArrowUp||keys.w?1:0),nm=dx&&dy?.707:1;const oy=player.y;player.x=clamp(player.x+dx*sp*nm,26,W-50);player.y=clamp(player.y+dy*sp*nm,96,520);player.vy=lerp(player.vy,(player.y-oy)+(player.dragVy||0),.25);player.dragVy=0}
@@ -3905,7 +3919,7 @@ on('closeArchive',()=>{sfx('back');title()});
 on('retry',()=>{sfx('start');if(endless){startEndless(state!=='win');return}const w=state==='win';if(w||practice)startBattle(w&&!practice?0:idx,true,practice);else if(contLeft>0)resumeFight();else{if(stage===18)startBattle(9,true,false);else{if(stage>14)setStage(14);startBattle(0,true,false)}}});
 on('toTitle',()=>{sfx('back');title()});on('quit',()=>{sfx('back');title()});
 on('pauseBtn',pause);on('resume',pause);
-on('prologue',opNext);on('ntGo',()=>{startAudio();if($('ntSkip').checked)store.set('ntSkip',1);show('notice',false);sfx('reveal');afterNotice()});$('plSkip').addEventListener('click',e=>{e.stopPropagation();startAudio();endOpening()});on('opBtn',()=>{sfx('ui');startOpening();op.m=1});addEventListener('keydown',e=>{if(state==='opening'&&!e.repeat&&(e.key==='Enter'||e.key===' ')){e.stopImmediatePropagation();opNext()}},true);on('endBtn',()=>{if(!RW.rasetsu()){startAudio();sfx('lock');$('diffNote').textContent='まだ開いていない。「羅刹」で第十五夜まで越えると、終わらない夜が開く。';return}chapter=9;openStages()});on('roomBtn',openRoom);document.querySelectorAll('#rmTabs button').forEach(b=>b.addEventListener('click',()=>{sfx('ui');rmTab=b.dataset.t;rmTabShow()}));on('rmSkVid',openSkv);on('skvClose',closeSkv);on('skvTap',()=>{$('skvBox').classList.remove('tap');const v=$('skvV');if(skvSeg&&v.readyState>=1){try{v.currentTime=skvSeg[0]}catch(e){}}skvPlay()});on('closeRoom',()=>{sfx('back');show('room',false)});on('helpBtn',()=>{startAudio();sfx('ui');show('help',true)});on('closeHelp',()=>{sfx('back');show('help',false)});
+on('prologue',opNext);on('ntGo',()=>{startAudio();if($('ntSkip').checked)store.set('ntSkip',1);show('notice',false);sfx('reveal');afterNotice()});$('plSkip').addEventListener('click',e=>{e.stopPropagation();startAudio();endOpening()});on('opBtn',()=>{sfx('ui');startOpening();op.m=1});addEventListener('keydown',e=>{if(state==='opening'&&!e.repeat&&(e.key==='Enter'||e.key===' ')){e.stopImmediatePropagation();opNext()}},true);on('endBtn',()=>{if(!RW.rasetsu()){startAudio();sfx('lock');{const dn=$('diffNote');dn.textContent='まだ開いていない。「羅刹」の制覇で、終わらない夜が開く。';dn.classList.remove('warn');void dn.offsetWidth;dn.classList.add('warn');clearTimeout(dnT);dnT=setTimeout(()=>{dn.classList.remove('warn');dn.textContent=DIFF[difficulty].note},6000)}return}chapter=9;openStages()});on('roomBtn',openRoom);document.querySelectorAll('#rmTabs button').forEach(b=>b.addEventListener('click',()=>{sfx('ui');rmTab=b.dataset.t;rmTabShow()}));on('rmSkVid',openSkv);on('skvClose',closeSkv);on('skvTap',()=>{$('skvBox').classList.remove('tap');const v=$('skvV');if(skvSeg&&v.readyState>=1){try{v.currentTime=skvSeg[0]}catch(e){}}skvPlay()});on('closeRoom',()=>{sfx('back');show('room',false)});on('helpBtn',()=>{startAudio();sfx('ui');show('help',true)});on('closeHelp',()=>{sfx('back');show('help',false)});
 on('sound',openVol);on('setBtn',openVol);on('xferBtn',openXfer);on('xfClose',()=>{sfx('back');show('xfer',false)});
 on('xfMake',async()=>{try{const c=await xfMake();$('xfOut').value=c;$('xfCopy').disabled=false;$('xfMsg1').textContent='発行しました('+c.length+'文字)';sfx('reveal')}catch(e){$('xfMsg1').textContent='発行できませんでした';sfx('lock')}});
 on('xfCopy',async()=>{const t=$('xfOut');let ok=false;try{await navigator.clipboard.writeText(t.value);ok=true}catch(e){}if(!ok){t.focus();t.select();try{ok=document.execCommand('copy')}catch(e){}}$('xfMsg1').textContent=ok?'コピーしました':'うまくコピーできないときは、枠の中を長押しして全部選び、コピーしてください';sfx('ui')});
@@ -4028,6 +4042,10 @@ $('shRate').addEventListener('click',()=>openShare('紫冠のノクターン\nBO
 $('mmShare').addEventListener('click',()=>{const q=shMemInfo();if(!q.done)return;openShare('紫冠のノクターン\nBOSSの記憶 '+(q.hid?'「？？？」':'No.'+String(q.s*10+q.i+1).padStart(2,'0')+'「'+q.b.name+'」')+(q.m.k?'\n撃破 '+q.m.k+' 回 / 最速 '+(q.m.t/60).toFixed(1)+' 秒':'')+'\n#紫冠のノクターン',shMemCard)});
 $('shLook').addEventListener('click',()=>openShare('紫冠のノクターン\n今夜の衣装は「'+COS[cosNow()].n+'」\n#紫冠のノクターン',shLookCard));
 $('shLog').addEventListener('click',()=>{const r=memRate();openShare('紫冠のノクターン\nこれまでの足あと\n倒した数 '+killSum()+' 体 / 記憶の達成率 '+r.pct+'% / 実績 '+ach.length+' / '+ACH.length+'\n#紫冠のノクターン',shLogCard)});
+let dnT=0;
+function fitLine(el){el.style.fontSize='';let n=0,fs=parseFloat(getComputedStyle(el).fontSize);while(el.scrollWidth>el.clientWidth+1&&n++<14){fs*=.94;el.style.fontSize=fs+'px'}}
+function fitStageTitles(){document.querySelectorAll('#stageGrid .scard b').forEach(fitLine)}
+{const rs0=renderStages;renderStages=function(){const r=rs0.apply(this,arguments);requestAnimationFrame(fitStageTitles);return r};addEventListener('resize',()=>setTimeout(fitStageTitles,350))}
 const fontsReady=(document.fonts&&document.fonts.load)?Promise.all([document.fonts.load('16px "DotGothic16"',allText),document.fonts.load('800 16px "Shippori Mincho B1"',allText)]).catch(()=>{}):Promise.resolve();
 const imgReady=new Promise(r=>{atlas.onload=r;atlas.onerror=r});atlas.src='art/s1atlas.webp';
 Promise.all([imgReady,Promise.race([fontsReady,new Promise(r=>setTimeout(r,2500))])]).then(boot);
