@@ -2173,12 +2173,16 @@ const HDPRO=[
   const opPages=()=>op&&op.ch?CHPRO[op.ch-1]:op&&op.hd?HDPRO[op.hd-1]:op&&op.yk?YKPRO:PROLOGUE;
   // 修羅・羅刹で初めて出撃するときの、短い物語。舞台袖で待つ者(隠しボス)の影だけを見せる
   function opBack(){op=null;show('prologue',false);state='archive';show('archive',true);musicMode='';setMusic('title');renderArchive()}
-  function startChStory(c,done,rw){for(const id of ['menu','stages','help','room','archive'])show(id,false);loadArt(c*5+4);state='opening';scene=0;op={p:0,t:0,ch:c,m:1,done,rw};show('prologue',true);syncPads();musicMode='';setMusic('title');opPage()}
+  const chImg={};function chPic(c){let im=chImg[c];if(!im){im=chImg[c]=new Image();im.onerror=()=>{im.bad=1};im.src='art/ch'+(c+1)+'.webp'}return im}
+  function startChStory(c,done,rw){chPic(c);for(const id of ['menu','stages','help','room','archive'])show(id,false);loadArt(c*5+4);state='opening';scene=0;op={p:0,t:0,ch:c,m:1,done,rw};show('prologue',true);syncPads();musicMode='';setMusic('title');opPage()}
   function endChStory(){const c=op.ch,d=op.done,rw=op.rw;if(rw){opBack();return}op=null;store.set('chp'+c,1);show('prologue',false);flash=26;flashCol=STG[c*5].color;if(audio)sfx('reveal');d&&d()}
   function drawChPro(p,u,t,a){const c=op.ch,n0=c*5,col=STG[n0].color,cx=W/2,dk=artDark['s'+(n0+5)+'b10'];rect(-30,-30,W+60,H+60,hexA('#05030a',.92));
    for(let i=0;i<46;i++){const sx=(i*197.3)%W,sy=(i*71.9)%(H*.55)+10,tw=.14+.14*Math.sin(t*.04+i*2.1);g.fillStyle=hexA(i%5?'#d9c8f0':'#ffffff',tw);g.fillRect(sx,sy,1.5,1.5)}
    const glow=(x,y,r,cc,al)=>{const rg=g.createRadialGradient(x,y,r*.06,x,y,r);rg.addColorStop(0,hexA(cc,al));rg.addColorStop(1,hexA(cc,0));g.fillStyle=rg;g.beginPath();g.arc(x,y,r,0,TAU);g.fill()};
-   if(p===0){ // 越えてきた五つの灯と、書き足されていく五線
+   const pi=chPic(c),pok=pi.naturalWidth&&!pi.bad,pic=(al,z)=>{const sc=Math.max(W/pi.naturalWidth,H/pi.naturalHeight)*z,w=pi.naturalWidth*sc,h=pi.naturalHeight*sc;g.save();g.globalAlpha=al;g.imageSmoothingEnabled=true;g.drawImage(pi,(W-w)/2-Math.sin(t*.002)*10,22-(z-1)*H*.5,w,h);g.restore()};
+   if(pok&&p===1){pic(a,1.03+u*.00018)}
+   else if(pok&&p===3){pic(a*.85,1.08-Math.min(.05,u*.00012));rect(-30,-30,W+60,H+60,hexA('#05030a',.25));g.strokeStyle=hexA('#d9b26a',.9*a);g.lineWidth=1.5;const w=W*.3*clamp(u/60,0,1);g.beginPath();g.moveTo(cx-w,318);g.lineTo(cx+w,318);g.stroke();text(c===1?'第六夜 ── 第十夜':'第十一夜 ── 第十五夜',cx,338,15,hexA('#fff0d0',.95*a),'center',FM,{w:4,c:'rgba(5,3,10,.8)'})}
+   else if(p===0){ // 越えてきた五つの灯と、書き足されていく五線
     for(let i=0;i<5;i++){const x=cx+(i-2)*84,y=250+Math.sin(t*.03+i)*4,k=clamp((u-i*26)/50,0,1);glow(x,y,74,STG[n0-5+i].color,.75*k*a);g.fillStyle=hexA('#fff6dc',.95*k*a);g.beginPath();g.arc(x,y,6,0,TAU);g.fill()}
     g.strokeStyle=hexA('#d9c8ff',.55*a);g.lineWidth=1.2;for(let l=0;l<5;l++){const y=120+l*9,w=W*.7*clamp((u-30-l*8)/90,0,1);g.beginPath();g.moveTo(cx-W*.35,y);g.lineTo(cx-W*.35+w,y);g.stroke()}
     for(let i=0;i<7;i++){const k=clamp((u-110-i*20)/30,0,1);if(k<=0)continue;const x=cx-W*.3+i*W*.09,y=120+((i*5)%7)*4.5;g.fillStyle=hexA('#fff6dc',.9*k*a);g.beginPath();g.ellipse(x,y,5,3.6,-.4,0,TAU);g.fill();g.fillRect(x+4,y-22,1.4,22)}}
